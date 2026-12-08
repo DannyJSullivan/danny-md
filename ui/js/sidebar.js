@@ -29,10 +29,10 @@ async function addFolder() {
 }
 
 function openFirstMatch() {
-  const q = filterText.trim().toLowerCase();
-  if (!q) return;
+  const tokens = queryTokens(filterText);
+  if (tokens.length === 0) return;
   for (const root of roots) {
-    const hit = root.files.find((f) => f.toLowerCase().includes(q));
+    const hit = root.files.find((f) => pathMatches(f, tokens));
     if (hit) { openFile(hit); return; }
   }
 }
@@ -129,6 +129,7 @@ function renderSidebar() {
   const nav = $("#roots");
   nav.innerHTML = "";
   const q = filterText.trim().toLowerCase();
+  const tokens = queryTokens(filterText);
 
   for (const root of roots) {
     const section = document.createElement("section");
@@ -216,7 +217,7 @@ function renderSidebar() {
         const matchSet = new Set();
         const dirSet = new Set();
         for (const f of root.files) {
-          if (f.toLowerCase().includes(q)) {
+          if (pathMatches(f, tokens)) {
             matchSet.add(f);
             let p = root.path;
             const parts = f.slice(root.path.length).replace(/^\/+/, "").split("/");

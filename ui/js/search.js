@@ -16,3 +16,17 @@ function setFilter(text) {
   }
   renderSidebar();
 }
+
+// Split a query into lowercase tokens (whitespace-separated). Empty input
+// yields no tokens.
+function queryTokens(query) {
+  return query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+}
+
+// Multi-token path match: a file matches when every token appears somewhere
+// in its path (case-insensitive). So "961 ticket" matches
+// "…/sek-961-research/ticket.md".
+function pathMatches(path, tokens) {
+  const lower = path.toLowerCase();
+  return tokens.every((t) => lower.includes(t));
+}
