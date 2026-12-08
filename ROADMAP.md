@@ -35,10 +35,25 @@ python app.py
 - [ ] Table of contents for long documents
 - [ ] Sort by modified time + show mtime in the sidebar
       (backend + `scanRoot` already capture mtimes; needs sort toggle + display)
-- [ ] Copy file path to clipboard (backend `copy_path` ready; needs UI)
+- [ ] Right-click context menu on sidebar files and tabs — **Open in Finder**
+      (new `reveal_in_finder` backend via `NSWorkspace` select/reveal; may need
+      main-thread scheduling like `add_roots`), **Copy full path**, and **Copy
+      relative path** (both reuse `copy_path`; relative = path under its root).
+      This subsumes the earlier standalone copy-path idea. Needs a positioned
+      HTML menu (native context menus aren't reachable from web content).
 - [ ] In-document link handling — internal `.md` links open in the viewer,
       external `http(s)` links open in the browser
       (backend `open_external` ready; needs click interception)
+- [ ] Tabs: disambiguate same-named files — when two open tabs share a filename
+      (e.g. several `index.md`), extend those tabs' labels with parent-directory
+      segments until unique (e.g. `domain/index.md`); non-colliding tabs stay as
+      bare names, full path stays in the tooltip
+- [ ] Tabs: hide the tab bar when only one document is open — show it only from
+      the second open tab onward (a single document reads as a plain view)
+- [ ] Search: multi-token path matching — a file matches when every
+      whitespace-separated token appears in its path (case-insensitive), so
+      "961 ticket" finds `…/sek-961-research/ticket.md`. Distinct from the
+      full-text content search above, which searches file *contents*.
 
 ## Later / ideas
 
