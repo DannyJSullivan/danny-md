@@ -35,9 +35,9 @@ python app.py
   results in tabs
 - Multi-token path search — a file matches when every whitespace-separated
   token appears in its path, so "961 ticket" finds `…/sek-961-research/ticket.md`
-- Table of contents — a right-side panel for documents with 5+ headings;
-  clicking an entry scrolls to that section, and it hides when the pane is
-  too narrow to fit it beside the doc
+- Table of contents — a collapsible left-side panel for any document with
+  headings; clicking an entry scrolls to that section, and it hides when the
+  pane is too narrow to fit it beside the doc
 
 ## Up next
 

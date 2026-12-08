@@ -77,7 +77,7 @@ ui/
     state.js          shared globals + helpers (esc, rootName)
     sidebar.js        scanRoot, tree, drag-reorder, collapse, resizer
     document.js       renderDoc (draws a file), syntax-highlight CSS
-    toc.js            table of contents for long documents (right-side panel)
+    toc.js            table of contents (collapsible left panel)
     tabs.js           openFile + tab lifecycle (activate/close), tab bar
     search.js         live path filter (setFilter)
     contentsearch.js  full-text search (Text mode) + results rendering
