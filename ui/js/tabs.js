@@ -68,6 +68,11 @@ function renderTabs() {
     tab.addEventListener("auxclick", (e) => {
       if (e.button === 1) { e.preventDefault(); closeTab(path); }
     });
+    // Right-click opens the file context menu.
+    tab.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      showContextMenu(e.clientX, e.clientY, path);
+    });
     // Drag to reorder.
     tab.addEventListener("dragstart", (e) => {
       dragTabPath = path;

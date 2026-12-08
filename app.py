@@ -8,6 +8,7 @@ macOS window (WKWebView via pywebview). No editing, no Electron.
 
 import json
 import os
+import subprocess
 import threading
 import webbrowser
 
@@ -203,6 +204,21 @@ class Api:
             pb = NSPasteboard.generalPasteboard()
             pb.clearContents()
             pb.setString_forType_(str(text), "public.utf8-plain-text")
+            return True
+        except Exception:
+            return False
+
+    def reveal_in_finder(self, path):
+        """Reveal a file in Finder (selecting it). Returns True on success.
+
+        Shells out to `open -R` via a subprocess so we never touch a GUI API
+        off the main thread (the mistake that crashed the old NSOpenPanel
+        folder picker).
+        """
+        if not isinstance(path, str) or not os.path.exists(path):
+            return False
+        try:
+            subprocess.Popen(["open", "-R", path])
             return True
         except Exception:
             return False

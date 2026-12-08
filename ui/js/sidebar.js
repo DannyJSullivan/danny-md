@@ -46,6 +46,10 @@ function makeFileLink(root, file) {
   a.textContent = file.split("/").pop();
   a.title = file.slice(root.path.length).replace(/^\/+/, "");
   a.onclick = (e) => { e.preventDefault(); openFile(file); };
+  a.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    showContextMenu(e.clientX, e.clientY, file);
+  });
   return a;
 }
 

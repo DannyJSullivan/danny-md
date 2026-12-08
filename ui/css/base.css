@@ -60,3 +60,32 @@ button:hover { background: var(--hover); }
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); background-clip: content-box; }
 ::-webkit-scrollbar-corner { background: transparent; }
+
+/* ---------- context menu + toast ---------- */
+#contextMenu {
+  position: fixed; z-index: 100;
+  min-width: 190px;
+  background: var(--bg);
+  border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  padding: 4px;
+  display: flex; flex-direction: column;
+}
+.ctx-item {
+  border: none; background: none; border-radius: 5px;
+  text-align: left; padding: 6px 10px;
+  font-size: 13px; color: var(--text); cursor: pointer;
+}
+.ctx-item:hover { background: var(--accent); color: #fff; }
+
+#toast {
+  position: fixed; z-index: 200;
+  bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  background: var(--text); color: var(--bg);
+  padding: 8px 16px; border-radius: 8px;
+  font-size: 13px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .15s ease, transform .15s ease;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }

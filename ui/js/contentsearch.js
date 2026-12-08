@@ -101,6 +101,10 @@ function buildContentResult(res, query) {
   pathEl.textContent = rel;
   file.append(name, pathEl);
   file.onclick = (e) => { e.preventDefault(); openFile(res.path); };
+  file.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    showContextMenu(e.clientX, e.clientY, res.path);
+  });
   wrap.append(file);
 
   for (const m of res.matches) {
