@@ -24,11 +24,11 @@ python app.py
 - Bare file names in the tree (full relative path on hover)
 - Modular frontend — separate `css/` and `js/` files, still no build tooling
 - Config in `~/.config/mdview/config.json` (roots + UI settings, atomic writes)
+- Root action buttons (⟳ refresh / ✕ remove) stay side by side at narrow
+  sidebar widths — the root name ellipsizes instead of squeezing them
 
 ## Up next
 
-- [ ] Fix: refresh (⟳) / remove (✕) buttons stack vertically when the sidebar
-      is narrow — they should stay side by side
 - [ ] Tabs — open several notes at once; open links in a new tab
 - [ ] Full-text content search (backend `search_content` ready; needs UI)
 - [ ] Table of contents for long documents
