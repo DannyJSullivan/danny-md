@@ -46,10 +46,14 @@
   font-weight: 600; font-size: 11px; text-transform: uppercase;
   letter-spacing: .05em; color: var(--text-dim);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  min-width: 0;
   cursor: grab;
 }
 .root-name:hover { color: var(--text); }
 .root-name:active { cursor: grabbing; }
+.root-actions {
+  display: flex; align-items: center; flex-shrink: 0;
+}
 .root.dragging { opacity: .4; }
 .root.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
 .root.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }

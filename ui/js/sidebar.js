@@ -180,6 +180,7 @@ function renderSidebar() {
     });
 
     const btns = document.createElement("span");
+    btns.className = "root-actions";
     const refresh = document.createElement("button");
     refresh.textContent = "⟳";
     refresh.title = "Refresh";
