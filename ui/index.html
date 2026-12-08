@@ -27,12 +27,15 @@
     <div id="resizer" title="Drag to resize"></div>
     <main id="content">
       <div id="tabbar" hidden></div>
-      <div id="docScroll">
-        <div id="placeholder">Add a folder (＋), then pick a file.</div>
-        <article id="doc" hidden>
-          <h1 id="docTitle"></h1>
-          <div id="docBody"></div>
-        </article>
+      <div id="contentMain">
+        <div id="docScroll">
+          <div id="placeholder">Add a folder (＋), then pick a file.</div>
+          <article id="doc" hidden>
+            <h1 id="docTitle"></h1>
+            <div id="docBody"></div>
+          </article>
+        </div>
+        <nav id="toc" hidden></nav>
       </div>
     </main>
   </div>
@@ -41,6 +44,7 @@
   <script src="js/state.js"></script>
   <script src="js/sidebar.js"></script>
   <script src="js/document.js"></script>
+  <script src="js/toc.js"></script>
   <script src="js/tabs.js"></script>
   <script src="js/search.js"></script>
   <script src="js/contentsearch.js"></script>

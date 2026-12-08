@@ -17,6 +17,7 @@ async function boot() {
 
   $("#addBtn").addEventListener("click", addFolder);
   initResizer();
+  initToc();
 
   $("#modePath").addEventListener("click", () => setSearchMode("path"));
   $("#modeText").addEventListener("click", () => setSearchMode("text"));

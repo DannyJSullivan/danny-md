@@ -142,6 +142,7 @@ function showPlaceholder() {
   $("#placeholder").hidden = false;
   renderTabs();
   renderSidebar();
+  renderToc();
 }
 
 function persistTabs() {

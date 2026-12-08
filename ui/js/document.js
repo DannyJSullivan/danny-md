@@ -30,4 +30,5 @@ async function renderDoc(path) {
   $("#doc").hidden = false;
   $("#placeholder").hidden = true;
   $("#docScroll").scrollTop = 0;
+  renderToc();
 }
