@@ -1,0 +1,178 @@
+# danny-md — handoff
+
+A lightweight, read-only Markdown viewer for macOS. Native window via
+**pywebview** (system WKWebView — no bundled Chromium), rendered with
+**Python-Markdown** + **Pygments**. Built for browsing folders of Markdown
+notes — especially agent coding workflows (handoffs, plans, test notes).
+**Read-only by design**: no editor, no Electron, no build step.
+
+Working title: **danny-md** (repo + project). The window title still says
+`mdview` and config still lives under `~/.config/mdview/` — both are harmless
+leftovers from the original name, safe to rename later if desired.
+
+---
+
+## How to run
+
+```bash
+cd /Users/dannysullivan/Documents/repos/danny-md
+source .venv/bin/activate
+python app.py
+```
+
+Deps: `pywebview`, `markdown`, `pygments` on Python 3.10. The `.venv` here is
+already set up. If it ever goes missing:
+
+```bash
+/Library/Frameworks/Python.framework/Versions/3.10/bin/python3.10 -m venv .venv
+source .venv/bin/activate
+pip install pywebview markdown pygments
+```
+
+## Repo / source of truth
+
+- GitHub: https://github.com/DannyJSullivan/danny-md (branch `main`)
+- **This directory is the source of truth.** An older copy lives at
+  `/Users/dannysullivan/mdview` — treat it as deprecated; don't edit it.
+- Config (roots, UI state) lives outside the repo at
+  `~/.config/mdview/config.json`, written atomically (tmp + `os.replace`).
+
+---
+
+## Architecture
+
+### Backend — `app.py` (single file, keep it that way)
+
+An `Api` class is exposed to JavaScript as `window.pywebview.api`. Methods:
+
+| Method | Purpose |
+|---|---|
+| `get_roots` / `add_roots` / `remove_root` | manage configured root folders |
+| `save_root_order` | persist sidebar drag-reorder of roots |
+| `get_setting` / `set_setting` | generic key/value UI state (e.g. `sidebar_width`) |
+| `list_files` | returns `{exists, files:[{path, mtime}]}` for one root |
+| `read_markdown` | renders one file → `{error, html, title, path}` |
+| `highlight_css` | Pygments CSS (monokai dark / default light) |
+| `open_external` | open an http(s) URL in the default browser — **backend ready, UI not wired** |
+| `copy_path` | copy a string to the clipboard (NSPasteboard) — **backend ready, UI not wired** |
+| `search_content` | case-insensitive full-text search across roots — **backend ready, UI not wired** |
+
+Helpers: `load_config` / `save_config` (atomic), `walk_markdown(folder,
+max_files=5000)` (recursive, skips hidden dirs/files, matches
+`.md/.markdown/.mdown`). `read_markdown` uses extensions
+`["fenced_code", "codehilite", "tables", "toc", "sane_lists"]`; raw HTML in
+Markdown renders as-is (acceptable — owner's own notes).
+
+### Frontend — `ui/` (modular, still no build step)
+
+```
+ui/
+  index.html        shell only: structure + <link>/<script> tags
+  css/
+    base.css        theme vars, dark mode, reset, buttons, scrollbars
+    sidebar.css     topbar, roots, folder/file rows, drag states
+    content.css     document pane + Markdown typography
+  js/
+    state.js        shared globals + helpers (esc, rootName)
+    sidebar.js      scanRoot, tree, drag-reorder, collapse, resizer
+    document.js     openFile, syntax-highlight CSS
+    search.js       live path filter (setFilter)
+    main.js         boot, event wiring, keyboard shortcuts, polling
+```
+
+Plain `<script>` tags (no ES modules, no bundler). **Load order matters** —
+`index.html` loads them `state → sidebar → document → search → main`;
+`state.js` declares the shared globals (`api`, `roots`, `activePath`,
+`filterText`, `dragRootPath`) the others rely on.
+
+---
+
+## Hard-won gotchas — read before changing anything
+
+1. **Threading:** pywebview calls JS-API methods on a *background worker
+   thread*, but AppKit UI must run on the *main thread*. Never instantiate
+   `NSOpenPanel` (or any AppKit widget) directly inside an API method. Use
+   `window.create_file_dialog(webview.FileDialog.FOLDER, ...)` — pywebview's
+   Cocoa backend schedules it on the main thread and blocks the worker safely.
+   (Direct `NSOpenPanel` from `add_roots` caused
+   `NSWindow should only be instantiated on the main thread!`.)
+
+2. **`localStorage` does not persist.** pywebview serves the page from a
+   *random port* each launch, so the origin changes every time and localStorage
+   is wiped. Persist UI state through `api.get_setting` / `set_setting`
+   (config.json) instead. This is why `sidebar_width` lives in config.
+
+3. **The `hidden` attribute needs `!important`.** `index.html` has
+   `[hidden] { display: none !important; }`. Without it, page CSS that sets a
+   `display` (e.g. `#placeholder { display: flex }`) out-specifies the UA
+   `[hidden]` rule and the element never hides. This was a real bug (the
+   "Add a folder" placeholder never disappeared, pushing the document below
+   the fold).
+
+4. **`list_files` returns objects, not strings.** It returns
+   `[{path, mtime}]`. `scanRoot` normalizes this into `root.files` (plain path
+   strings — all tree logic depends on this) plus a separate `root.mtimes`
+   map (for the upcoming sort feature). If you change the backend shape,
+   update `scanRoot`.
+
+5. **`renderTree` uses `matchSet != null` (loose).** Normal-mode callers pass
+   *nothing* (so `matchSet` is `undefined`), and search-mode passes a Set.
+   `undefined != null` is `false`, so normal mode correctly skips the search
+   branch. Don't "fix" this to `!== null` — it would break normal rendering
+   (this exact bug blanked the sidebar once).
+
+6. **Core premises to preserve:** read-only permanently; system WebView (not
+   Electron); no npm/build tooling; Python 3.10 / macOS only / single user.
+
+---
+
+## Current state
+
+See **`ROADMAP.md`** for the backlog (Shipped / Up next / Later / design
+constraints). In short:
+
+**Shipped:** native folder picker; folder tree with collapsible subfolders and
+roots; drag-to-reorder roots; live path filter with grouped, collapsible search
+results; resizable sidebar; dark-mode scrollbars; no sidebar text selection;
+bare file names (path on hover); modular frontend.
+
+**Backend ready but UI not wired:** `search_content` (full-text search),
+`copy_path` (clipboard), `open_external` (browser links), and `list_files`
+mtime data (for sort/display).
+
+**Known bug:** when the sidebar is narrow, the root's refresh (⟳) / remove (✕)
+buttons stack vertically instead of staying side by side. Cause: `.root-name`
+can't shrink below its text width in the flex header (missing `min-width: 0`),
+squeezing the buttons, which live in an inline `<span>` that wraps them. Fix:
+let the name ellipsize (`min-width: 0`) and make the button pair a
+non-shrinking flex row.
+
+**Up next (features):** tabs; full-text content search UI; table of contents;
+mtime sort/display; copy-path UI; in-document link handling (internal `.md`
+links open in the viewer, external in the browser).
+
+---
+
+## Verification pattern
+
+The frontend runs inside pywebview, so it can't be tested with plain node.
+The working approach used throughout development: a small Python probe that
+creates the window, waits for `pywebviewready`, then drives the UI via
+`window.evaluate_js(...)` from a background thread and prints the results.
+
+```python
+import threading, time, webview
+import app as mdapp
+api = mdapp.Api()
+w = webview.create_window("t", mdapp.HERE + "/ui/index.html", js_api=api)
+def probe():
+    time.sleep(5)
+    print(w.evaluate_js("document.querySelectorAll('a.file').length"))
+    w.destroy()
+threading.Thread(target=probe, daemon=True).start()
+webview.start()
+```
+
+Real mouse events can't be simulated (no accessibility permission), so
+click-driven behavior is verified via synthetic `.click()` / dispatched
+events. JS modules pass `node --check` for syntax.
