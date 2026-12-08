@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-mdview — a lightweight, read-only Markdown viewer.
+danny-md — a lightweight, read-only Markdown viewer.
 
 Lists .md files from folders you add and renders them in a native
 macOS window (WKWebView via pywebview). No editing, no Electron.
@@ -221,7 +221,7 @@ class Api:
 def main():
     api = Api()
     window = webview.create_window(
-        "mdview",
+        "danny-md",
         os.path.join(HERE, "ui", "index.html"),
         js_api=api,
         width=1180,

@@ -189,7 +189,7 @@ function renderSidebar() {
     remove.textContent = "✕";
     remove.title = "Remove folder";
     remove.onclick = async () => {
-      if (!confirm("Remove \u201C" + root.name + "\u201D from mdview? (Files are not touched.)")) return;
+      if (!confirm("Remove \u201C" + root.name + "\u201D from danny-md? (Files are not touched.)")) return;
       await api.remove_root(root.path);
       roots = roots.filter((r) => r !== root);
       renderSidebar();

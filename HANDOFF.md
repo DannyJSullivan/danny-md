@@ -6,9 +6,10 @@ A lightweight, read-only Markdown viewer for macOS. Native window via
 notes — especially agent coding workflows (handoffs, plans, test notes).
 **Read-only by design**: no editor, no Electron, no build step.
 
-Working title: **danny-md** (repo + project). The window title still says
-`mdview` and config still lives under `~/.config/mdview/` — both are harmless
-leftovers from the original name, safe to rename later if desired.
+Working title: **danny-md** (repo + project + window title). The only remaining
+trace of the old name is the config directory `~/.config/mdview/` — a harmless
+leftover from the original working title, left as-is because changing it would
+orphan any already-saved roots.
 
 ---
 
