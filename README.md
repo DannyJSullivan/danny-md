@@ -1,0 +1,79 @@
+# danny-md
+
+A lightweight, read-only Markdown viewer for macOS.
+
+Browse folders of Markdown notes in a native window — no editing, no Electron,
+no hundreds-of-megabytes download. It runs on the WebView that's already on
+your Mac.
+
+<!-- Screenshot: a Cmd+Shift+4 capture of the app (sidebar + a rendered note)
+     belongs here — drop it in as docs/screenshot.png and uncomment:
+     ![danny-md screenshot](docs/screenshot.png) -->
+
+## Why danny-md?
+
+Most Markdown viewers are Electron apps: a bundled Chromium, a large install,
+and a long tail of rendering edge cases. danny-md takes the opposite approach —
+a thin Python layer over the system WKWebView via
+[pywebview](https://pywebview.flowlab.com/). It's a few megabytes, starts
+instantly, and renders with the same engine as Safari.
+
+It's deliberately **read-only**: there's no editor, so there are no save
+conflicts, encoding surprises, or risk of corrupting your notes. It's built for
+*reading* — moving quickly through folders of Markdown, especially agent coding
+workflows (handoffs, plans, research notes) made of many interlinked documents.
+
+## Features
+
+- **Native folder picker** — add one or more folders as "roots"
+- **Folder tree** — collapsible subfolders and root sections
+- **Live filter** — filter files by path, with matches grouped by directory
+- **Drag to reorder** roots; the order is remembered
+- **Resizable sidebar**; the width is remembered
+- **Dark mode** — follows your system appearance
+- **Syntax highlighting** for fenced code blocks
+- **Read-only**, by design
+
+## Requirements
+
+- macOS
+- Python 3.10
+
+## Install
+
+```bash
+git clone https://github.com/DannyJSullivan/danny-md.git
+cd danny-md
+python3.10 -m venv .venv
+source .venv/bin/activate
+pip install pywebview markdown pygments
+```
+
+## Run
+
+```bash
+python app.py
+```
+
+Click **＋** to add a folder, then click any file to open it. Press `/` to jump
+to the filter box.
+
+## Configuration
+
+Roots and UI preferences live in `~/.config/mdview/config.json`, written
+atomically. (The `mdview` directory name is a leftover from the project's
+earlier working title.)
+
+## How it works
+
+- **Backend** — a single `app.py` exposes an `Api` class to the frontend over
+  pywebview's JS bridge. Rendering uses Python-Markdown, with Pygments for code
+  highlighting.
+- **Frontend** — a single-page vanilla HTML/CSS/JS app in `ui/`, split into
+  small modules. No build step, no npm.
+
+## Project notes
+
+- [ROADMAP.md](ROADMAP.md) — what's shipped, what's next, and the design
+  constraints to preserve
+- [HANDOFF.md](HANDOFF.md) — architecture details and implementation notes
