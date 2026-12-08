@@ -30,10 +30,12 @@ python app.py
   persist across restarts
 - Tabs: same-named open files disambiguated on collision (labels gain parent
   directories); tab bar hidden until a second tab is open
+- Full-text content search — "Path | Text" mode toggle; Text mode searches
+  file contents, shows matching lines with the query highlighted, and opens
+  results in tabs
 
 ## Up next
 
-- [ ] Full-text content search (backend `search_content` ready; needs UI)
 - [ ] Table of contents for long documents
 - [ ] Sort by modified time + show mtime in the sidebar
       (backend + `scanRoot` already capture mtimes; needs sort toggle + display)
