@@ -9,6 +9,7 @@ let tabs = [];           // ordered list of open file paths (the tab bar)
 let activePath = null;   // currently displayed file (absolute path)
 let filterText = "";     // live filter/search query
 let dragRootPath = null; // root being drag-reordered, if any
+let dragTabPath = null;  // tab being drag-reordered, if any
 
 function esc(s) {
   const d = document.createElement("span");

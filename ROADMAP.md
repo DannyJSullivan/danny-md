@@ -42,6 +42,10 @@ python app.py
 
 ## Later / ideas
 
+- **Split screen** — drag a tab to the window edge to view two notes side by
+  side (and possibly other arrangements). The content pane currently renders a
+  single document into one `#doc`; this needs it to host several simultaneous
+  views with independent scroll. The tab drag-to-reorder work is the groundwork.
 - `watchdog`-based instant refresh instead of the 10-second poll
 - PyInstaller standalone `.app` bundle
 - Port the frontend to Tauri (frontend is portable as-is; only the `Api`

@@ -48,6 +48,7 @@ function renderTabs() {
   for (const path of tabs) {
     const tab = document.createElement("div");
     tab.className = "tab" + (path === activePath ? " active" : "");
+    tab.draggable = true;
     const label = document.createElement("span");
     label.className = "tab-label";
     label.textContent = path.split("/").pop();
@@ -62,6 +63,45 @@ function renderTabs() {
     // Middle-click anywhere on the tab closes it (browser convention).
     tab.addEventListener("auxclick", (e) => {
       if (e.button === 1) { e.preventDefault(); closeTab(path); }
+    });
+    // Drag to reorder.
+    tab.addEventListener("dragstart", (e) => {
+      dragTabPath = path;
+      e.dataTransfer.effectAllowed = "move";
+      tab.classList.add("dragging");
+    });
+    tab.addEventListener("dragend", () => {
+      dragTabPath = null;
+      for (const t of bar.querySelectorAll(".tab")) {
+        t.classList.remove("dragging", "drop-before", "drop-after");
+      }
+    });
+    tab.addEventListener("dragover", (e) => {
+      if (!dragTabPath || dragTabPath === path) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      const rect = tab.getBoundingClientRect();
+      const before = e.clientX < rect.left + rect.width / 2;
+      tab.classList.toggle("drop-before", before);
+      tab.classList.toggle("drop-after", !before);
+    });
+    tab.addEventListener("dragleave", () => {
+      tab.classList.remove("drop-before", "drop-after");
+    });
+    tab.addEventListener("drop", (e) => {
+      e.preventDefault();
+      tab.classList.remove("drop-before", "drop-after");
+      if (!dragTabPath || dragTabPath === path) return;
+      const rect = tab.getBoundingClientRect();
+      const before = e.clientX < rect.left + rect.width / 2;
+      const from = tabs.indexOf(dragTabPath);
+      if (from === -1) return;
+      const [moved] = tabs.splice(from, 1);
+      let idx = tabs.indexOf(path);
+      if (!before) idx += 1;
+      tabs.splice(idx, 0, moved);
+      persistTabs();
+      renderTabs();
     });
     bar.append(tab);
   }

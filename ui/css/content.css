@@ -13,6 +13,7 @@
   border-bottom: 1px solid var(--border);
   background: var(--bg-sidebar);
   overflow-x: auto;
+  user-select: none; -webkit-user-select: none;
 }
 .tab {
   display: flex; align-items: center; gap: 6px;
@@ -23,6 +24,9 @@
   white-space: nowrap; max-width: 200px; flex-shrink: 0;
 }
 .tab:hover { background: var(--hover); }
+.tab.dragging { opacity: 0.4; }
+.tab.drop-before { box-shadow: inset 2px 0 0 var(--accent); }
+.tab.drop-after { box-shadow: inset -2px 0 0 var(--accent); }
 .tab.active {
   background: var(--active); border-color: var(--accent); color: var(--accent);
 }
