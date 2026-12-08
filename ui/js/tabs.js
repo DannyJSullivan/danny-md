@@ -40,18 +40,22 @@ function closeTab(path) {
 function renderTabs() {
   const bar = $("#tabbar");
   bar.innerHTML = "";
-  if (tabs.length === 0) {
+  // Show the bar only when there are 2+ tabs; a single document reads as a
+  // plain view with no tab chrome.
+  if (tabs.length < 2) {
     bar.hidden = true;
     return;
   }
   bar.hidden = false;
-  for (const path of tabs) {
+  const labels = computeTabLabels(tabs);
+  for (let i = 0; i < tabs.length; i++) {
+    const path = tabs[i];
     const tab = document.createElement("div");
     tab.className = "tab" + (path === activePath ? " active" : "");
     tab.draggable = true;
     const label = document.createElement("span");
     label.className = "tab-label";
-    label.textContent = path.split("/").pop();
+    label.textContent = labels[i];
     label.title = path;
     label.onclick = () => activateTab(path);
     const close = document.createElement("button");
@@ -105,6 +109,31 @@ function renderTabs() {
     });
     bar.append(tab);
   }
+}
+
+// Compute a display label for each tab path. Tabs show the bare filename;
+// when two open tabs share a filename, those labels are extended with parent
+// directory segments until unique (e.g. "domain/index.md"). The full path
+// stays in each tab's tooltip.
+function computeTabLabels(paths) {
+  const segsList = paths.map((p) => p.split("/").filter((s) => s !== ""));
+  let labels = segsList.map((segs) => [segs[segs.length - 1]]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const count = {};
+    for (const lab of labels) {
+      const key = lab.join("/");
+      count[key] = (count[key] || 0) + 1;
+    }
+    for (let i = 0; i < labels.length; i++) {
+      if (count[labels[i].join("/")] > 1 && labels[i].length < segsList[i].length) {
+        labels[i].unshift(segsList[i][segsList[i].length - 1 - labels[i].length]);
+        changed = true;
+      }
+    }
+  }
+  return labels.map((lab) => lab.join("/"));
 }
 
 function showPlaceholder() {
