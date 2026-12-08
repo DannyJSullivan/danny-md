@@ -35,10 +35,12 @@ python app.py
   results in tabs
 - Multi-token path search — a file matches when every whitespace-separated
   token appears in its path, so "961 ticket" finds `…/sek-961-research/ticket.md`
+- Table of contents — a right-side panel for documents with 5+ headings;
+  clicking an entry scrolls to that section, and it hides when the pane is
+  too narrow to fit it beside the doc
 
 ## Up next
 
-- [ ] Table of contents for long documents
 - [ ] Sort by modified time + show mtime in the sidebar
       (backend + `scanRoot` already capture mtimes; needs sort toggle + display)
 - [ ] Right-click context menu on sidebar files and tabs — **Open in Finder**

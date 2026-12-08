@@ -77,6 +77,7 @@ ui/
     state.js          shared globals + helpers (esc, rootName)
     sidebar.js        scanRoot, tree, drag-reorder, collapse, resizer
     document.js       renderDoc (draws a file), syntax-highlight CSS
+    toc.js            table of contents for long documents (right-side panel)
     tabs.js           openFile + tab lifecycle (activate/close), tab bar
     search.js         live path filter (setFilter)
     contentsearch.js  full-text search (Text mode) + results rendering
@@ -84,7 +85,7 @@ ui/
 ```
 
 Plain `<script>` tags (no ES modules, no bundler). **Load order matters** —
-`index.html` loads them `state → sidebar → document → tabs → search →
+`index.html` loads them `state → sidebar → document → toc → tabs → search →
 contentsearch → main`; `state.js` declares the shared globals (`api`, `roots`,
 `tabs`, `activePath`, `filterText`, `searchMode`, `dragRootPath`, `dragTabPath`)
 the others rely on.
