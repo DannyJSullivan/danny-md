@@ -38,17 +38,14 @@ python app.py
 - Table of contents — a collapsible left-side panel for any document with
   headings; clicking an entry scrolls to that section, and it hides when the
   pane is too narrow to fit it beside the doc
+- Right-click context menu on files (tree, tabs, search results) — **Open in
+  Finder**, **Copy full path**, **Copy relative path**, with a toast for copy
+  feedback
 
 ## Up next
 
 - [ ] Sort by modified time + show mtime in the sidebar
       (backend + `scanRoot` already capture mtimes; needs sort toggle + display)
-- [ ] Right-click context menu on sidebar files and tabs — **Open in Finder**
-      (new `reveal_in_finder` backend via `NSWorkspace` select/reveal; may need
-      main-thread scheduling like `add_roots`), **Copy full path**, and **Copy
-      relative path** (both reuse `copy_path`; relative = path under its root).
-      This subsumes the earlier standalone copy-path idea. Needs a positioned
-      HTML menu (native context menus aren't reachable from web content).
 - [ ] In-document link handling — internal `.md` links open in the viewer,
       external `http(s)` links open in the browser
       (backend `open_external` ready; needs click interception)
