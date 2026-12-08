@@ -33,6 +33,8 @@ python app.py
 - Full-text content search — "Path | Text" mode toggle; Text mode searches
   file contents, shows matching lines with the query highlighted, and opens
   results in tabs
+- Multi-token path search — a file matches when every whitespace-separated
+  token appears in its path, so "961 ticket" finds `…/sek-961-research/ticket.md`
 
 ## Up next
 
@@ -48,10 +50,6 @@ python app.py
 - [ ] In-document link handling — internal `.md` links open in the viewer,
       external `http(s)` links open in the browser
       (backend `open_external` ready; needs click interception)
-- [ ] Search: multi-token path matching — a file matches when every
-      whitespace-separated token appears in its path (case-insensitive), so
-      "961 ticket" finds `…/sek-961-research/ticket.md`. Distinct from the
-      full-text content search above, which searches file *contents*.
 
 ## Later / ideas
 
