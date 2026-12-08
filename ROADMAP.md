@@ -44,6 +44,12 @@ python app.py
 
 ## Up next
 
+- [ ] Sidebar top bar at narrow widths — at the 180px minimum the filter
+      input, Path/Text toggle, and add-folder button overlap/overflow; needs a
+      responsive layout (compact controls, wrapping, or a higher minimum width)
+- [ ] TOC: drag-to-resize the contents bar (collapse-to-strip already exists)
+- [ ] Context menu on folders — right-click should work on folders too
+      (Open in Finder, Copy full/relative path), not just files
 - [ ] Sort by modified time + show mtime in the sidebar
       (backend + `scanRoot` already capture mtimes; needs sort toggle + display)
 - [ ] In-document link handling — internal `.md` links open in the viewer,
