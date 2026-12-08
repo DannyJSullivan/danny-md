@@ -26,10 +26,11 @@ python app.py
 - Config in `~/.config/mdview/config.json` (roots + UI settings, atomic writes)
 - Root action buttons (⟳ refresh / ✕ remove) stay side by side at narrow
   sidebar widths — the root name ellipsizes instead of squeezing them
+- Tabs — open and switch between several notes; the tab bar and active file
+  persist across restarts
 
 ## Up next
 
-- [ ] Tabs — open several notes at once; open links in a new tab
 - [ ] Full-text content search (backend `search_content` ready; needs UI)
 - [ ] Table of contents for long documents
 - [ ] Sort by modified time + show mtime in the sidebar

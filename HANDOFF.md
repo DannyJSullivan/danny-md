@@ -72,18 +72,19 @@ ui/
   css/
     base.css        theme vars, dark mode, reset, buttons, scrollbars
     sidebar.css     topbar, roots, folder/file rows, drag states
-    content.css     document pane + Markdown typography
+    content.css     tab bar + document pane + Markdown typography
   js/
     state.js        shared globals + helpers (esc, rootName)
     sidebar.js      scanRoot, tree, drag-reorder, collapse, resizer
-    document.js     openFile, syntax-highlight CSS
+    document.js     renderDoc (draws a file), syntax-highlight CSS
+    tabs.js         openFile + tab lifecycle (activate/close), tab bar
     search.js       live path filter (setFilter)
-    main.js         boot, event wiring, keyboard shortcuts, polling
+    main.js         boot, event wiring, keyboard shortcuts, polling, tab restore
 ```
 
 Plain `<script>` tags (no ES modules, no bundler). **Load order matters** —
-`index.html` loads them `state → sidebar → document → search → main`;
-`state.js` declares the shared globals (`api`, `roots`, `activePath`,
+`index.html` loads them `state → sidebar → document → tabs → search → main`;
+`state.js` declares the shared globals (`api`, `roots`, `tabs`, `activePath`,
 `filterText`, `dragRootPath`) the others rely on.
 
 ---
