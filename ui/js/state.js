@@ -5,6 +5,7 @@ const $ = (s) => document.querySelector(s);
 
 let api = null;          // window.pywebview.api, set in boot()
 let roots = [];          // [{path, name, exists, files:[], expanded:Set, collapsed, searchCollapsed:Set}]
+let tabs = [];           // ordered list of open file paths (the tab bar)
 let activePath = null;   // currently displayed file (absolute path)
 let filterText = "";     // live filter/search query
 let dragRootPath = null; // root being drag-reordered, if any

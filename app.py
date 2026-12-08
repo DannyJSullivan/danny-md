@@ -23,8 +23,11 @@ def load_config():
     try:
         with open(CONFIG_PATH) as f:
             cfg = json.load(f)
-        roots = [r for r in cfg.get("roots", []) if isinstance(r, str)]
-        return {"roots": roots}
+        if not isinstance(cfg, dict):
+            return {"roots": []}
+        # Preserve every key (settings, tabs, …); only normalize `roots`.
+        cfg["roots"] = [r for r in cfg.get("roots", []) if isinstance(r, str)]
+        return cfg
     except (OSError, ValueError):
         return {"roots": []}
 

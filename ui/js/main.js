@@ -34,6 +34,23 @@ async function boot() {
     }
   });
 
+  // Restore the previous session's open tabs.
+  const savedTabs = await api.get_setting("tabs");
+  if (Array.isArray(savedTabs)) {
+    tabs = savedTabs.filter((p) => typeof p === "string");
+  }
+  const savedActive = await api.get_setting("active_path");
+  if (savedActive && tabs.includes(savedActive)) {
+    activePath = savedActive;
+  } else if (tabs.length > 0) {
+    activePath = tabs[0];
+  }
+  renderTabs();
+  if (activePath) {
+    renderDoc(activePath);
+    renderSidebar();
+  }
+
   // Keep folders fresh as files change on disk.
   setInterval(async () => {
     await Promise.all(roots.map(scanRoot));

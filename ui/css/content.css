@@ -1,6 +1,42 @@
-/* content.css — the document pane and rendered-Markdown typography. */
+/* content.css — the tab bar, document pane, and Markdown typography. */
 
-#content { flex: 1; overflow-y: auto; }
+#content {
+  flex: 1; display: flex; flex-direction: column;
+  overflow: hidden; min-width: 0;
+}
+
+/* ---------- tab bar ---------- */
+#tabbar {
+  flex-shrink: 0;
+  display: flex; gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-sidebar);
+  overflow-x: auto;
+}
+.tab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--border); border-radius: 6px;
+  background: var(--bg); color: var(--text);
+  cursor: pointer; font-size: 12.5px;
+  white-space: nowrap; max-width: 200px; flex-shrink: 0;
+}
+.tab:hover { background: var(--hover); }
+.tab.active {
+  background: var(--active); border-color: var(--accent); color: var(--accent);
+}
+.tab-label { overflow: hidden; text-overflow: ellipsis; }
+.tab-close {
+  border: none; background: none;
+  padding: 0 2px;
+  color: var(--text-dim); font-size: 14px; line-height: 1;
+  flex-shrink: 0;
+}
+.tab-close:hover { color: var(--text); background: var(--hover); }
+
+/* ---------- scrolling document area ---------- */
+#docScroll { flex: 1; overflow-y: auto; }
 #placeholder {
   height: 100%; display: flex; align-items: center; justify-content: center;
   color: var(--text-dim);
