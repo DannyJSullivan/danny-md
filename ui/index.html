@@ -12,6 +12,10 @@
   <div id="app">
     <aside id="sidebar">
       <div class="topbar">
+        <div class="mode-toggle" title="Switch between path filter and full-text search">
+          <button id="modePath" class="active">Path</button>
+          <button id="modeText">Text</button>
+        </div>
         <div class="filter-wrap">
           <input id="filter" type="text" placeholder="Filter files…  ( / )" spellcheck="false">
           <button id="clearBtn" title="Clear filter" hidden>✕</button>
@@ -39,6 +43,7 @@
   <script src="js/document.js"></script>
   <script src="js/tabs.js"></script>
   <script src="js/search.js"></script>
+  <script src="js/contentsearch.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

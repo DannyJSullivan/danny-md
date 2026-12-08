@@ -11,6 +11,7 @@
   --code-bg: #f6f8fa;
   --hover: #eaeef2;
   --active: #ddf4ff;
+  --mark-bg: #fff8c5;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -24,6 +25,7 @@
     --code-bg: #161b22;
     --hover: #21262d;
     --active: #121d2f;
+    --mark-bg: rgba(210, 153, 34, 0.4);
   }
 }
 

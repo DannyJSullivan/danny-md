@@ -55,6 +55,28 @@ def walk_markdown(folder, max_files=5000):
     return out
 
 
+def match_snippet(line, q, width=160):
+    """Preview of `line` that keeps the match (q, lowercase) in view.
+
+    Short lines are returned whole. Longer ones are trimmed to a window
+    centered on the first occurrence of q, with ellipses marking omitted
+    text on either side.
+    """
+    s = line.strip()
+    if len(s) <= width:
+        return s
+    idx = s.lower().find(q)
+    if idx < 0:
+        idx = 0
+    start = max(0, idx - width // 2)
+    end = min(len(s), start + width)
+    if end - start < width and start > 0:
+        start = end - width
+    prefix = "\u2026" if start > 0 else ""
+    suffix = "\u2026" if end < len(s) else ""
+    return prefix + s[start:end] + suffix
+
+
 class Api:
     """Exposed to JavaScript as window.pywebview.api"""
 
@@ -211,7 +233,7 @@ class Api:
                 matches = []
                 for i, line in enumerate(lines, 1):
                     if q in line.lower():
-                        matches.append({"line": i, "text": line.strip()[:240]})
+                        matches.append({"line": i, "text": match_snippet(line, q)})
                         if len(matches) >= max_lines_per_file:
                             break
                 if matches:

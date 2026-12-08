@@ -18,13 +18,18 @@ async function boot() {
   $("#addBtn").addEventListener("click", addFolder);
   initResizer();
 
+  $("#modePath").addEventListener("click", () => setSearchMode("path"));
+  $("#modeText").addEventListener("click", () => setSearchMode("text"));
   $("#clearBtn").addEventListener("click", () => {
     setFilter("");
     $("#filter").focus();
   });
   $("#filter").addEventListener("input", (e) => setFilter(e.target.value));
   $("#filter").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") openFirstMatch();
+    if (e.key === "Enter") {
+      if (searchMode === "text") openFirstContentResult();
+      else openFirstMatch();
+    }
     if (e.key === "Escape") setFilter("");
   });
   document.addEventListener("keydown", (e) => {

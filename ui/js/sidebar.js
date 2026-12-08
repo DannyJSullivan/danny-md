@@ -124,6 +124,8 @@ function expandAncestors(path) {
 }
 
 function renderSidebar() {
+  // In "text" mode the sidebar shows full-text results instead of the tree.
+  if (searchMode === "text") { renderContentSearch(); return; }
   const nav = $("#roots");
   nav.innerHTML = "";
   const q = filterText.trim().toLowerCase();
