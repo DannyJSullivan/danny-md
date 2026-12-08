@@ -28,6 +28,8 @@ python app.py
   sidebar widths — the root name ellipsizes instead of squeezing them
 - Tabs — open and switch between several notes; the tab bar and active file
   persist across restarts
+- Tabs: same-named open files disambiguated on collision (labels gain parent
+  directories); tab bar hidden until a second tab is open
 
 ## Up next
 
@@ -44,12 +46,6 @@ python app.py
 - [ ] In-document link handling — internal `.md` links open in the viewer,
       external `http(s)` links open in the browser
       (backend `open_external` ready; needs click interception)
-- [ ] Tabs: disambiguate same-named files — when two open tabs share a filename
-      (e.g. several `index.md`), extend those tabs' labels with parent-directory
-      segments until unique (e.g. `domain/index.md`); non-colliding tabs stay as
-      bare names, full path stays in the tooltip
-- [ ] Tabs: hide the tab bar when only one document is open — show it only from
-      the second open tab onward (a single document reads as a plain view)
 - [ ] Search: multi-token path matching — a file matches when every
       whitespace-separated token appears in its path (case-insensitive), so
       "961 ticket" finds `…/sek-961-research/ticket.md`. Distinct from the
