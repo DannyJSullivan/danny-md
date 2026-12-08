@@ -1,0 +1,31 @@
+/* content.css — the document pane and rendered-Markdown typography. */
+
+#content { flex: 1; overflow-y: auto; }
+#placeholder {
+  height: 100%; display: flex; align-items: center; justify-content: center;
+  color: var(--text-dim);
+}
+#doc { max-width: 860px; margin: 0 auto; padding: 32px 40px 96px; }
+#doc h1, #doc h2 { padding-bottom: .3em; border-bottom: 1px solid var(--border); }
+#doc h1 { font-size: 1.9em; }
+#doc h2 { font-size: 1.45em; }
+#doc h3 { font-size: 1.15em; }
+#doc a { color: var(--accent); }
+#doc code {
+  font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--code-bg); padding: 2px 5px; border-radius: 4px;
+}
+#doc pre {
+  background: var(--code-bg); padding: 12px 14px;
+  border-radius: 8px; overflow-x: auto; border: 1px solid var(--border);
+}
+#doc pre code { background: none; padding: 0; }
+#doc blockquote {
+  margin: 0; padding: 2px 14px; color: var(--text-dim);
+  border-left: 3px solid var(--border);
+}
+#doc table { border-collapse: collapse; margin: 12px 0; }
+#doc th, #doc td { border: 1px solid var(--border); padding: 5px 11px; }
+#doc th { background: var(--code-bg); }
+#doc img { max-width: 100%; }
+#doc hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }

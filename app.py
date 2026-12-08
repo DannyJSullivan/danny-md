@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""
+mdview — a lightweight, read-only Markdown viewer.
+
+Lists .md files from folders you add and renders them in a native
+macOS window (WKWebView via pywebview). No editing, no Electron.
+"""
+
+import json
+import os
+import threading
+import webbrowser
+
+import markdown
+import webview
+from pygments.formatters import HtmlFormatter
+
+CONFIG_PATH = os.path.expanduser("~/.config/mdview/config.json")
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def load_config():
+    try:
+        with open(CONFIG_PATH) as f:
+            cfg = json.load(f)
+        roots = [r for r in cfg.get("roots", []) if isinstance(r, str)]
+        return {"roots": roots}
+    except (OSError, ValueError):
+        return {"roots": []}
+
+
+def save_config(cfg):
+    os.makedirs(os.path.dirname(CONFIG_PATH), exist_ok=True)
+    tmp = CONFIG_PATH + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(cfg, f, indent=2)
+    os.replace(tmp, CONFIG_PATH)
+
+
+def walk_markdown(folder, max_files=5000):
+    """Recursively list Markdown files under `folder`, skipping hidden dirs."""
+    out = []
+    for dirpath, dirnames, filenames in os.walk(folder):
+        dirnames[:] = sorted(d for d in dirnames if not d.startswith("."))
+        for name in sorted(filenames):
+            if name.startswith("."):
+                continue
+            if name.lower().endswith((".md", ".markdown", ".mdown")):
+                out.append(os.path.join(dirpath, name))
+                if len(out) >= max_files:
+                    return out
+    return out
+
+
+class Api:
+    """Exposed to JavaScript as window.pywebview.api"""
+
+    def __init__(self):
+        self.config = load_config()
+        self.window = None
+        self._lock = threading.Lock()
+
+    # ---------- folders ----------
+
+    def get_roots(self):
+        with self._lock:
+            return list(self.config["roots"])
+
+    def add_roots(self):
+        """Open the native folder picker; returns newly added roots."""
+        if self.window is None:
+            return []
+        # Let pywebview's Cocoa backend schedule the NSOpenPanel on the
+        # main thread (this method is called on a JS-API worker thread).
+        result = self.window.create_file_dialog(
+            webview.FileDialog.FOLDER,
+            directory=os.path.expanduser("~"),
+            allow_multiple=True,
+        )
+        if not result:
+            return []
+        added = []
+        with self._lock:
+            for p in result:
+                p = os.path.abspath(p)
+                if os.path.isdir(p) and p not in self.config["roots"]:
+                    self.config["roots"].append(p)
+                    added.append(p)
+            if added:
+                save_config(self.config)
+        return added
+
+    def remove_root(self, path):
+        with self._lock:
+            if path in self.config["roots"]:
+                self.config["roots"].remove(path)
+                save_config(self.config)
+        return True
+
+    def save_root_order(self, paths):
+        """Persist a new ordering of roots (from sidebar drag-and-drop)."""
+        with self._lock:
+            known = self.config["roots"]
+            ordered = [p for p in paths if p in known]
+            for p in known:  # safety: keep anything not mentioned
+                if p not in ordered:
+                    ordered.append(p)
+            self.config["roots"] = ordered
+            save_config(self.config)
+        return True
+
+    # ---------- ui settings ----------
+
+    def get_setting(self, key, default=None):
+        with self._lock:
+            return self.config.get(key, default)
+
+    def set_setting(self, key, value):
+        with self._lock:
+            self.config[key] = value
+            save_config(self.config)
+        return True
+
+    def list_files(self, path):
+        """Return {exists, files:[{path, mtime}]} for one root folder."""
+        if not os.path.isdir(path):
+            return {"exists": False, "files": []}
+        files = []
+        for p in walk_markdown(path):
+            try:
+                mtime = os.path.getmtime(p)
+            except OSError:
+                mtime = 0.0
+            files.append({"path": p, "mtime": mtime})
+        return {"exists": True, "files": files}
+
+    # ---------- files ----------
+
+    def read_markdown(self, path):
+        try:
+            with open(path, "r", encoding="utf-8", errors="replace") as f:
+                text = f.read()
+        except OSError as exc:
+            return {"error": str(exc), "html": "", "title": os.path.basename(path)}
+
+        html = markdown.markdown(
+            text,
+            extensions=["fenced_code", "codehilite", "tables", "toc", "sane_lists"],
+            extension_configs={
+                "codehilite": {"guess_lang": False, "css_class": "highlight"}
+            },
+        )
+        return {
+            "error": None,
+            "html": html,
+            "title": os.path.basename(path),
+            "path": path,
+        }
+
+    def highlight_css(self, dark):
+        style = "monokai" if dark else "default"
+        return HtmlFormatter(style=style).get_style_defs(".highlight")
+
+    # ---------- links & clipboard ----------
+
+    def open_external(self, url):
+        """Open an http(s) URL in the default browser. Returns True if opened."""
+        if not isinstance(url, str) or not url.lower().startswith(("http://", "https://")):
+            return False
+        webbrowser.open(url)
+        return True
+
+    def copy_path(self, text):
+        """Copy a string to the system clipboard (e.g. a note's file path)."""
+        try:
+            from AppKit import NSPasteboard
+
+            pb = NSPasteboard.generalPasteboard()
+            pb.clearContents()
+            pb.setString_forType_(str(text), "public.utf8-plain-text")
+            return True
+        except Exception:
+            return False
+
+    # ---------- full-text search ----------
+
+    def search_content(self, query, max_files=200, max_lines_per_file=5):
+        """Case-insensitive full-text search across all roots.
+
+        Returns [{path, root, matches:[{line, text}]}], capped so the
+        payload stays small. Only called on an explicit search trigger.
+        """
+        q = (query or "").strip().lower()
+        if not q:
+            return []
+        results = []
+        with self._lock:
+            roots = list(self.config["roots"])
+        for root in roots:
+            if not os.path.isdir(root):
+                continue
+            for path in walk_markdown(root):
+                try:
+                    with open(path, "r", encoding="utf-8", errors="replace") as f:
+                        lines = f.read().splitlines()
+                except OSError:
+                    continue
+                matches = []
+                for i, line in enumerate(lines, 1):
+                    if q in line.lower():
+                        matches.append({"line": i, "text": line.strip()[:240]})
+                        if len(matches) >= max_lines_per_file:
+                            break
+                if matches:
+                    results.append({"path": path, "root": root, "matches": matches})
+                    if len(results) >= max_files:
+                        return results
+        return results
+
+
+def main():
+    api = Api()
+    window = webview.create_window(
+        "mdview",
+        os.path.join(HERE, "ui", "index.html"),
+        js_api=api,
+        width=1180,
+        height=780,
+        min_size=(720, 420),
+        text_select=True,
+    )
+    window.events.loaded += lambda: setattr(api, "window", window)
+    webview.start()
+
+
+if __name__ == "__main__":
+    main()

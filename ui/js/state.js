@@ -1,0 +1,20 @@
+/* state.js — shared state and small helpers. Loaded first; other modules
+   rely on these globals, so keep this file at the top of the load order. */
+
+const $ = (s) => document.querySelector(s);
+
+let api = null;          // window.pywebview.api, set in boot()
+let roots = [];          // [{path, name, exists, files:[], expanded:Set, collapsed, searchCollapsed:Set}]
+let activePath = null;   // currently displayed file (absolute path)
+let filterText = "";     // live filter/search query
+let dragRootPath = null; // root being drag-reordered, if any
+
+function esc(s) {
+  const d = document.createElement("span");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function rootName(p) {
+  return p.split("/").filter(Boolean).pop() || p;
+}

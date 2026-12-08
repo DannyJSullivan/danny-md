@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>mdview</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/sidebar.css">
+  <link rel="stylesheet" href="css/content.css">
+  <style id="hl"></style>
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar">
+      <div class="topbar">
+        <div class="filter-wrap">
+          <input id="filter" type="text" placeholder="Filter files…  ( / )" spellcheck="false">
+          <button id="clearBtn" title="Clear filter" hidden>✕</button>
+        </div>
+        <button id="addBtn" title="Add folder">＋</button>
+      </div>
+      <nav id="roots"></nav>
+    </aside>
+    <div id="resizer" title="Drag to resize"></div>
+    <main id="content">
+      <div id="placeholder">Add a folder (＋), then pick a file.</div>
+      <article id="doc" hidden>
+        <h1 id="docTitle"></h1>
+        <div id="docBody"></div>
+      </article>
+    </main>
+  </div>
+
+  <!-- Load order matters: state first, then feature modules, main last. -->
+  <script src="js/state.js"></script>
+  <script src="js/sidebar.js"></script>
+  <script src="js/document.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

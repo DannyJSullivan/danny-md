@@ -1,0 +1,54 @@
+# danny-md — roadmap & status
+
+A lightweight, read-only Markdown viewer for macOS. Native window via
+[pywebview](https://pywebview.flowlab.com/) (system WKWebView — no bundled
+Chromium), rendered with Python-Markdown + Pygments. Built for browsing folders
+of Markdown notes, especially agent coding workflows (handoffs, plans, test
+notes). Read-only by design: no editor, no Electron, no build step.
+
+Run it:
+
+```bash
+source .venv/bin/activate
+python app.py
+```
+
+## Shipped
+
+- Native folder picker (pywebview `FileDialog.FOLDER`, main-thread safe)
+- Folder tree with collapsible subfolders and collapsible root sections
+- Drag-to-reorder root folders (order persisted to config)
+- Live path filter with grouped, collapsible search results
+- Resizable sidebar (width persisted)
+- Dark-mode-aware scrollbars; no accidental text selection in the sidebar
+- Bare file names in the tree (full relative path on hover)
+- Modular frontend — separate `css/` and `js/` files, still no build tooling
+- Config in `~/.config/mdview/config.json` (roots + UI settings, atomic writes)
+
+## Up next
+
+- [ ] Fix: refresh (⟳) / remove (✕) buttons stack vertically when the sidebar
+      is narrow — they should stay side by side
+- [ ] Tabs — open several notes at once; open links in a new tab
+- [ ] Full-text content search (backend `search_content` ready; needs UI)
+- [ ] Table of contents for long documents
+- [ ] Sort by modified time + show mtime in the sidebar
+      (backend + `scanRoot` already capture mtimes; needs sort toggle + display)
+- [ ] Copy file path to clipboard (backend `copy_path` ready; needs UI)
+- [ ] In-document link handling — internal `.md` links open in the viewer,
+      external `http(s)` links open in the browser
+      (backend `open_external` ready; needs click interception)
+
+## Later / ideas
+
+- `watchdog`-based instant refresh instead of the 10-second poll
+- PyInstaller standalone `.app` bundle
+- Port the frontend to Tauri (frontend is portable as-is; only the `Api`
+  class would need a Rust port)
+
+## Design constraints (preserve these)
+
+- Read-only, permanently — avoids all save/encoding/data-loss surface
+- System WebView, not Electron — that's the whole "lightweight" premise
+- No npm/build tooling — stays hackable without a JS toolchain
+- Python 3.10, macOS only, single user
