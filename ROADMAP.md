@@ -44,14 +44,14 @@ python app.py
 - Responsive sidebar topbar — below 240px the filter stacks onto its own full
   width (Path/Text + add button drop to a second row) so the controls never
   overlap or get squeezed
+- In-document link handling — internal `.md` links (relative paths resolved
+  against the current file) open in the viewer, `http(s)` links open in the
+  browser, and `#anchors` scroll; links never navigate the WebView
 
 ## Up next
 
 - [ ] Sort by modified time + show mtime in the sidebar
       (backend + `scanRoot` already capture mtimes; needs sort toggle + display)
-- [ ] In-document link handling — internal `.md` links open in the viewer,
-      external `http(s)` links open in the browser
-      (backend `open_external` ready; needs click interception)
 - [ ] Preserve Markdown formatting when copying — selecting text in a document
       and copying should keep its Markdown (headings, bold, links, code)
       instead of flattening to plain text. Needs a copy-event intercept +

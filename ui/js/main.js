@@ -19,6 +19,7 @@ async function boot() {
   initResizer();
   initToc();
   initContextMenu();
+  initLinks();
 
   $("#modePath").addEventListener("click", () => setSearchMode("path"));
   $("#modeText").addEventListener("click", () => setSearchMode("text"));
