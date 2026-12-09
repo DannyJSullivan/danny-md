@@ -53,14 +53,14 @@ python app.py
 - Full keyboard navigation — ↑/↓ (or j/k) move a focus ring through the tree,
   →/← (or h/l) expand/collapse folders, Enter opens; ⌘1-9 and ⌘[ / ⌘] switch
   tabs; `/` focuses the filter and Escape clears + blurs it
+- Copy as Markdown — selecting text in a document and copying puts Markdown on
+  the clipboard (headings, nested lists, code fences, tables, links, inline
+  formatting) via a hand-rolled HTML→Markdown serializer; rendered HTML is kept
+  for rich-text targets
 
 ## Up next
 
-- [ ] Preserve Markdown formatting when copying — selecting text in a document
-      and copying should keep its Markdown (headings, bold, links, code)
-      instead of flattening to plain text. Needs a copy-event intercept +
-      HTML→Markdown conversion (likely a small vendored converter such as
-      Turndown)
+*(Nothing pending — the backlog is clear. See "Later / ideas" below.)*
 
 ## Later / ideas
 

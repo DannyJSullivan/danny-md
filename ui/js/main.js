@@ -23,6 +23,7 @@ async function boot() {
   initToc();
   initContextMenu();
   initLinks();
+  initCopyMarkdown();
 
   $("#modePath").addEventListener("click", () => setSearchMode("path"));
   $("#modeText").addEventListener("click", () => setSearchMode("text"));
