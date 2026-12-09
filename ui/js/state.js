@@ -9,6 +9,7 @@ let tabs = [];           // ordered list of open file paths (the tab bar)
 let activePath = null;   // currently displayed file (absolute path)
 let filterText = "";     // live filter/search query
 let searchMode = "path"; // "path" = filter by file path; "text" = full-text content search
+let sortMode = "name";   // "name" = alphabetical; "modified" = newest first, mtime shown
 let dragRootPath = null; // root being drag-reordered, if any
 let dragTabPath = null;  // tab being drag-reordered, if any
 

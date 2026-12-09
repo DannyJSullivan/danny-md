@@ -28,6 +28,19 @@ async function addFolder() {
   renderSidebar();
 }
 
+function setSortMode(mode) {
+  if (sortMode === mode) return;
+  sortMode = mode;
+  api.set_setting("sort_mode", mode);
+  updateSortToggle();
+  renderSidebar();
+}
+
+function updateSortToggle() {
+  $("#sortName").classList.toggle("active", sortMode === "name");
+  $("#sortTime").classList.toggle("active", sortMode === "modified");
+}
+
 function openFirstMatch() {
   const tokens = queryTokens(filterText);
   if (tokens.length === 0) return;
@@ -37,14 +50,53 @@ function openFirstMatch() {
   }
 }
 
+// Human-friendly "age" for a file's mtime (Unix seconds).
+function formatMtime(mtime) {
+  if (!mtime) return "";
+  const s = Date.now() / 1000 - mtime;
+  if (s < 60) return "now";
+  if (s < 3600) return Math.floor(s / 60) + "m";
+  if (s < 86400) return Math.floor(s / 3600) + "h";
+  if (s < 604800) return Math.floor(s / 86400) + "d";
+  if (s < 2592000) return Math.floor(s / 604800) + "w";
+  if (s < 31536000) return Math.floor(s / 2592000) + "mo";
+  return Math.floor(s / 31536000) + "y";
+}
+
+// The most recent mtime anywhere under a tree node — used to bubble the
+// most recently active folders to the top in "modified" sort mode.
+function latestMtime(node, mtimes) {
+  let latest = 0;
+  for (const f of node.files) {
+    const m = mtimes[f] || 0;
+    if (m > latest) latest = m;
+  }
+  for (const child of node.dirs.values()) {
+    const m = latestMtime(child, mtimes);
+    if (m > latest) latest = m;
+  }
+  return latest;
+}
+
 function makeFileLink(root, file) {
   const a = document.createElement("a");
   a.href = "#";
   a.className = "file" + (file === activePath ? " active" : "");
-  // Show just the file name; the tree position gives the context.
-  // Full relative path stays available as the tooltip.
-  a.textContent = file.split("/").pop();
   a.title = file.slice(root.path.length).replace(/^\/+/, "");
+  // Show just the file name; the tree position gives the context. In
+  // "modified" sort mode, also show the file's age on the right.
+  const name = document.createElement("span");
+  name.className = "file-name";
+  name.textContent = file.split("/").pop();
+  a.append(name);
+  if (sortMode === "modified") {
+    const mtime = root.mtimes[file];
+    const time = document.createElement("span");
+    time.className = "file-time";
+    time.textContent = formatMtime(mtime);
+    if (mtime) time.title = new Date(mtime * 1000).toLocaleString();
+    a.append(time);
+  }
   a.onclick = (e) => { e.preventDefault(); openFile(file); };
   a.addEventListener("contextmenu", (e) => {
     e.preventDefault();
@@ -73,7 +125,17 @@ function renderTree(node, dirPath, root, ul, depth, matchSet, dirSet) {
   // Note: != null (loose) — callers in normal mode pass nothing (undefined).
   const searching = matchSet != null;
   const pad = 12 + depth * 14;
-  for (const name of Array.from(node.dirs.keys()).sort()) {
+  const dirNames = Array.from(node.dirs.keys());
+  if (sortMode === "modified") {
+    const latest = new Map();
+    for (const name of dirNames) {
+      latest.set(name, latestMtime(node.dirs.get(name), root.mtimes));
+    }
+    dirNames.sort((a, b) => latest.get(b) - latest.get(a) || a.localeCompare(b));
+  } else {
+    dirNames.sort();
+  }
+  for (const name of dirNames) {
     const child = node.dirs.get(name);
     const childPath = dirPath + "/" + name;
     if (searching && !dirSet.has(childPath)) continue;
@@ -106,7 +168,14 @@ function renderTree(node, dirPath, root, ul, depth, matchSet, dirSet) {
     }
     ul.append(li);
   }
-  for (const file of node.files.slice().sort()) {
+  const fileNames = node.files.slice();
+  if (sortMode === "modified") {
+    fileNames.sort((a, b) =>
+      (root.mtimes[b] || 0) - (root.mtimes[a] || 0) || a.localeCompare(b));
+  } else {
+    fileNames.sort();
+  }
+  for (const file of fileNames) {
     if (searching && !matchSet.has(file)) continue;
     const li = document.createElement("li");
     const a = makeFileLink(root, file);

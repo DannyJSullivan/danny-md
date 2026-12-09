@@ -3,6 +3,9 @@
 
 async function boot() {
   api = window.pywebview.api;
+  const savedSort = await api.get_setting("sort_mode");
+  if (savedSort === "modified") sortMode = "modified";
+  updateSortToggle();
   applyHighlight();
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyHighlight);
 
@@ -23,6 +26,8 @@ async function boot() {
 
   $("#modePath").addEventListener("click", () => setSearchMode("path"));
   $("#modeText").addEventListener("click", () => setSearchMode("text"));
+  $("#sortName").addEventListener("click", () => setSortMode("name"));
+  $("#sortTime").addEventListener("click", () => setSortMode("modified"));
   $("#clearBtn").addEventListener("click", () => {
     setFilter("");
     $("#filter").focus();

@@ -47,11 +47,17 @@ python app.py
 - In-document link handling — internal `.md` links (relative paths resolved
   against the current file) open in the viewer, `http(s)` links open in the
   browser, and `#anchors` scroll; links never navigate the WebView
+- Sort by modified time — a Name | Time toggle in a slim sort bar; Time mode
+  sorts files newest-first (folders bubble by most recent activity) and shows
+  each file's age ("4d", "16h"); the choice persists across restarts
 
 ## Up next
 
-- [ ] Sort by modified time + show mtime in the sidebar
-      (backend + `scanRoot` already capture mtimes; needs sort toggle + display)
+- [ ] Full keyboard navigation — **discuss the approach before building.**
+      Open questions: single focused-row list navigation vs. shortcut-driven
+      (arrows / j-k to move, Enter to open, h-l to collapse/expand); tab
+      switching (⌘1-9 or ⌘[ / ⌘]); how focus coexists with the filter input
+      (`/`) and the TOC; and a visible focus indicator distinct from hover.
 - [ ] Preserve Markdown formatting when copying — selecting text in a document
       and copying should keep its Markdown (headings, bold, links, code)
       instead of flattening to plain text. Needs a copy-event intercept +

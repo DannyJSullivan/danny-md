@@ -17,6 +17,7 @@ function setSearchMode(mode) {
   searchMode = mode;
   $("#modePath").classList.toggle("active", mode === "path");
   $("#modeText").classList.toggle("active", mode === "text");
+  $("#sortbar").hidden = mode === "text"; // sorting only applies to the tree
   $("#filter").placeholder = mode === "text"
     ? "Search contents\u2026  ( / )"
     : "Filter files\u2026  ( / )";

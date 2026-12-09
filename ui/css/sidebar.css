@@ -44,6 +44,20 @@
 #sidebar.narrow .topbar { flex-wrap: wrap; }
 #sidebar.narrow .filter-wrap { flex: 1 1 100%; }
 
+/* Sort bar: a thin strip between the topbar and the tree holding the
+   name/time toggle. Hidden in full-text (text) mode, where sorting doesn't
+   apply. Reuses .mode-toggle for a consistent segmented-control look. */
+.sortbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.sortbar-label {
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .05em;
+  color: var(--text-dim);
+}
+
 #roots { overflow-y: auto; flex: 1; padding: 6px 0; }
 .root { margin-bottom: 10px; }
 .root-header {
@@ -73,10 +87,19 @@
 
 #roots ul { list-style: none; margin: 0; padding: 0; }
 .file {
-  display: block; padding: 3px 12px 3px 20px;
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 3px 12px 3px 20px;
   color: var(--text); text-decoration: none;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   font-size: 13px;
+}
+.file-name {
+  flex: 1; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.file-time {
+  flex: 0 0 auto;
+  font-size: 11px; color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
 }
 .file:hover { background: var(--hover); }
 .file.active { background: var(--active); color: var(--accent); }
