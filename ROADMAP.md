@@ -71,6 +71,9 @@ python app.py
   wrapper script is included for putting on PATH. If the viewer is already
   running, paths are handed to it over a local socket (opening as a tab in the
   existing window) rather than launching a second instance
+- Wide layout — a "Wide" toggle in the document's top-right corner expands the
+  content column (860px → 1500px) so tables and code spread across larger
+  screens; the choice persists
 
 ## Up next
 

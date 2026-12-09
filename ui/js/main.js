@@ -83,6 +83,8 @@ async function boot() {
   const savedSort = await api.get_setting("sort_mode");
   if (savedSort === "modified") sortMode = "modified";
   updateSortToggle();
+  wideMode = !!(await api.get_setting("wide_mode"));
+  applyWideMode();
   applyHighlight();
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyHighlight);
 
@@ -101,6 +103,7 @@ async function boot() {
   initContextMenu();
   initLinks();
   initCopyMarkdown();
+  initWideToggle();
 
   $("#modePath").addEventListener("click", () => setSearchMode("path"));
   $("#modeText").addEventListener("click", () => setSearchMode("text"));

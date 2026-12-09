@@ -32,6 +32,8 @@ workflows (handoffs, plans, research notes) made of many interlinked documents.
 - **Resizable sidebar**; the width is remembered
 - **Dark mode** — follows your system appearance
 - **Syntax highlighting** for fenced code blocks
+- **Wide layout** — a subtle "Wide" toggle in the document's top-right corner
+  spreads the content column (tables, code) across larger screens; remembered
 - **Read-only**, by design
 
 ## Requirements

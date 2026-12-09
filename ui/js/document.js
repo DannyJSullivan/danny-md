@@ -2,6 +2,22 @@
    lifecycle (open/activate/close) lives in tabs.js; this module only draws. */
 
 let renderSeq = 0; // guards against out-of-order async renders
+let wideMode = false; // spread the doc wider (for tables etc.); persisted
+
+function applyWideMode() {
+  $("#doc").classList.toggle("wide", wideMode);
+  $("#wideToggle").classList.toggle("active", wideMode);
+}
+
+function setWideMode(on) {
+  wideMode = on;
+  applyWideMode();
+  api.set_setting("wide_mode", on);
+}
+
+function initWideToggle() {
+  $("#wideToggle").addEventListener("click", () => setWideMode(!wideMode));
+}
 
 async function applyHighlight() {
   const dark = matchMedia("(prefers-color-scheme: dark)").matches;

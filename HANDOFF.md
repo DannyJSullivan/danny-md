@@ -90,7 +90,7 @@ ui/
   js/
     state.js          shared globals + helpers (esc, rootName)
     sidebar.js        scanRoot, tree, drag-reorder, collapse, resizer
-    document.js       renderDoc (draws a file), syntax-highlight CSS
+    document.js       renderDoc (draws a file), wide-mode toggle, highlight CSS
     toc.js            table of contents (collapsible, resizable left panel)
     tabs.js           openFile + tab lifecycle (activate/close), tab bar
     search.js         live path filter (setFilter)
