@@ -94,6 +94,10 @@ function renderTree(node, dirPath, root, ul, depth, matchSet, dirSet) {
       else set.add(childPath);
       renderSidebar();
     };
+    row.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      showContextMenu(e.clientX, e.clientY, childPath);
+    });
     li.append(row);
     if (open) {
       const sub = document.createElement("ul");
