@@ -122,6 +122,10 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .toc-item:hover { background: var(--hover); color: var(--accent); }
+.toc-item.focused {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 .toc-l0 { padding-left: 16px; }
 .toc-l1 { padding-left: 30px; }
 .toc-l2 { padding-left: 44px; }

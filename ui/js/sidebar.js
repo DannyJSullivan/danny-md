@@ -343,18 +343,18 @@ function treeRows() {
   return Array.from(document.querySelectorAll("#roots .folder, #roots .file"));
 }
 
+// The tree focus ring only shows while the tree is the focused region.
 function refreshTreeFocus() {
   for (const r of treeRows()) {
-    r.classList.toggle("focused", r.dataset.path === focusedPath);
+    r.classList.toggle("focused",
+      focusRegion === "tree" && r.dataset.path === focusedPath);
   }
 }
 
 // Re-apply the focus ring after a re-render. No scrolling here, so a
 // background refresh never yanks the view.
 function applyTreeFocus() {
-  if (!focusedPath) return;
-  const row = treeRows().find((r) => r.dataset.path === focusedPath);
-  if (row) row.classList.add("focused");
+  refreshTreeFocus();
 }
 
 function moveTreeFocus(delta) {

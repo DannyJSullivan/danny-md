@@ -84,13 +84,13 @@ ui/
     contextmenu.js    right-click menu (Open in Finder, Copy paths) + toast
     links.js          in-document link routing (.md → viewer, http → browser)
     copymarkdown.js   copy selection as Markdown (HTML→Markdown serializer)
-    main.js           boot, event wiring, keyboard shortcuts, polling, tab restore
+    main.js           boot, event wiring, focus-region cycling, keyboard shortcuts, polling, tab restore
 ```
 
 Plain `<script>` tags (no ES modules, no bundler). **Load order matters** —
 `index.html` loads them `state → sidebar → document → toc → tabs → search →
 contentsearch → contextmenu → links → copymarkdown → main`; `state.js` declares the shared globals (`api`, `roots`,
-`tabs`, `activePath`, `filterText`, `searchMode`, `sortMode`, `focusedPath`, `dragRootPath`, `dragTabPath`)
+`tabs`, `activePath`, `filterText`, `searchMode`, `sortMode`, `focusedPath`, `focusRegion`, `dragRootPath`, `dragTabPath`)
 the others rely on.
 
 ---
@@ -131,6 +131,15 @@ the others rely on.
 
 6. **Core premises to preserve:** read-only permanently; system WebView (not
    Electron); no npm/build tooling; Python 3.10 / macOS only / single user.
+
+7. **The global keydown handler must not hijack the focus region for non-nav
+   keys.** It runs *after* other keydown listeners (e.g. the `/` handler that
+   focuses the filter), so if it set `focusRegion = "tree"` for every key it
+   would immediately steal the region back from the filter. It only activates
+   the tree region for actual tree-nav keys (`ArrowUp/Down`, `j/k`,
+   `ArrowLeft/Right`, `h/l`, `Enter`) — see the `treeKeys` guard in `main.js`.
+   Tab-cycling and the TOC region are handled in the same handler; the tree /
+   TOC focus rings each gate on `focusRegion` so only one shows at a time.
 
 ---
 

@@ -12,6 +12,7 @@ const TOC_MAX_WIDTH = 400;
 let tocAvailable = false; // does the current document have headings for a TOC?
 let tocCollapsed = false; // user preference: collapse to a slim strip?
 let tocObserver = null;
+let tocFocusId = null; // id of the keyboard-focused TOC heading
 
 function renderToc() {
   const toc = $("#toc");
@@ -30,6 +31,7 @@ function renderToc() {
     }
   }
   updateTocVisibility();
+  applyTocFocus();
 }
 
 function buildToc(toc, headings) {
@@ -94,6 +96,38 @@ function updateTocVisibility() {
   $("#toc").hidden = !show;
   // The resize handle only makes sense while the TOC is visible and expanded.
   $("#tocResizer").hidden = !(show && !tocCollapsed);
+}
+
+// ---------- TOC keyboard focus ----------
+
+function tocItems() {
+  return Array.from(document.querySelectorAll("#toc .toc-item"));
+}
+
+// The TOC focus ring only shows while the TOC is the focused region.
+function applyTocFocus() {
+  for (const item of tocItems()) {
+    item.classList.toggle("focused",
+      focusRegion === "toc" && item.getAttribute("href") === "#" + tocFocusId);
+  }
+}
+
+function tocMove(delta) {
+  const items = tocItems();
+  if (items.length === 0) return;
+  const idx = items.findIndex((it) => it.getAttribute("href") === "#" + tocFocusId);
+  let next;
+  if (idx === -1) next = delta > 0 ? 0 : items.length - 1;
+  else next = Math.min(Math.max(idx + delta, 0), items.length - 1);
+  tocFocusId = decodeURIComponent(items[next].getAttribute("href").slice(1));
+  applyTocFocus();
+  items[next].scrollIntoView({ block: "nearest" });
+}
+
+function tocOpen() {
+  if (!tocFocusId) return;
+  const heading = document.getElementById(tocFocusId);
+  if (heading) heading.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function initTocResizer() {

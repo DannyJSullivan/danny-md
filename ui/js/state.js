@@ -11,6 +11,7 @@ let filterText = "";     // live filter/search query
 let searchMode = "path"; // "path" = filter by file path; "text" = full-text content search
 let sortMode = "name";   // "name" = alphabetical; "modified" = newest first, mtime shown
 let focusedPath = null;  // path of the keyboard-focused tree row (folder or file)
+let focusRegion = null;  // "filter" | "tree" | "toc" | null — region Tab cycles through
 let dragRootPath = null; // root being drag-reordered, if any
 let dragTabPath = null;  // tab being drag-reordered, if any
 

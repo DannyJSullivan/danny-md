@@ -57,6 +57,11 @@ python app.py
   the clipboard (headings, nested lists, code fences, tables, links, inline
   formatting) via a hand-rolled HTML→Markdown serializer; rendered HTML is kept
   for rich-text targets
+- Region-based keyboard navigation — Tab cycles focus through the three content
+  regions (filter → tree → TOC, skipping any that aren't available), arrows
+  navigate within the focused region (defaulting to the tree), and the TOC gains
+  keyboard navigation (arrows move, Enter scrolls to a section); ⌘←/⌘→ also
+  switch document tabs alongside ⌘[/⌘]
 
 ## Up next
 

@@ -1,6 +1,66 @@
 /* main.js — entry point: wires events, boots the app, keeps folders fresh.
    Loaded last; depends on every other module. */
 
+// ---------- focus-region cycling (Tab) ----------
+// Tab hops between the major areas — filter → tree → TOC — skipping whatever
+// isn't available. Arrows then navigate the focused region (defaulting to the
+// tree). Only one region's focus ring shows at a time (see applyTreeFocus /
+// applyTocFocus, which both gate on focusRegion).
+
+function availableRegions() {
+  const regs = ["filter"]; // the filter is always available
+  if (treeRows().length > 0) regs.push("tree");
+  if (tocItems().length > 0) regs.push("toc");
+  return regs;
+}
+
+function updateFocusRings() {
+  applyTreeFocus();
+  applyTocFocus();
+}
+
+function cycleRegion(dir) {
+  const regs = availableRegions();
+  if (regs.length === 0) return;
+  const idx = regs.indexOf(focusRegion);
+  let next;
+  if (idx === -1) next = dir > 0 ? regs[0] : regs[regs.length - 1];
+  else next = regs[(idx + dir + regs.length) % regs.length];
+  setFocusRegion(next);
+}
+
+function setFocusRegion(region) {
+  focusRegion = region;
+  if (region === "filter") {
+    $("#filter").focus();
+  } else {
+    if (document.activeElement === $("#filter")) $("#filter").blur();
+    if (region === "tree") {
+      const rows = treeRows();
+      if (rows.length && !rows.some((r) => r.dataset.path === focusedPath)) {
+        focusedPath = rows[0].dataset.path;
+      }
+    } else if (region === "toc") {
+      const items = tocItems();
+      if (items.length && !items.some((it) => it.getAttribute("href") === "#" + tocFocusId)) {
+        tocFocusId = decodeURIComponent(items[0].getAttribute("href").slice(1));
+      }
+    }
+  }
+  updateFocusRings();
+  scrollFocusedIntoView();
+}
+
+function scrollFocusedIntoView() {
+  if (focusRegion === "tree") {
+    const row = treeRows().find((r) => r.dataset.path === focusedPath);
+    if (row) row.scrollIntoView({ block: "nearest" });
+  } else if (focusRegion === "toc") {
+    const item = tocItems().find((it) => it.getAttribute("href") === "#" + tocFocusId);
+    if (item) item.scrollIntoView({ block: "nearest" });
+  }
+}
+
 async function boot() {
   api = window.pywebview.api;
   const savedSort = await api.get_setting("sort_mode");
@@ -34,6 +94,11 @@ async function boot() {
     $("#filter").focus();
   });
   $("#filter").addEventListener("input", (e) => setFilter(e.target.value));
+  // Track whether the filter holds focus so Tab cycles from the right place.
+  $("#filter").addEventListener("focus", () => { focusRegion = "filter"; updateFocusRings(); });
+  $("#filter").addEventListener("blur", () => {
+    if (focusRegion === "filter") { focusRegion = null; updateFocusRings(); }
+  });
   $("#filter").addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       if (searchMode === "text") openFirstContentResult();
@@ -48,19 +113,42 @@ async function boot() {
     }
   });
 
-  // Keyboard navigation: ⌘1-9 / ⌘[ / ⌘] switch tabs; arrows (or j/k/h/l)
-  // move the tree focus, →/← expand/collapse, Enter opens. Tree keys are
-  // ignored while typing in the filter.
+  // Keyboard navigation. Tab cycles focus regions (filter → tree → TOC);
+  // arrows (or j/k) navigate the focused region, defaulting to the tree.
+  // ⌘1-9 / ⌘[ / ⌘] / ⌘← / ⌘→ switch document tabs.
   document.addEventListener("keydown", (e) => {
     const inInput = e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA";
+
+    if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      cycleRegion(e.shiftKey ? -1 : 1);
+      return;
+    }
     if (e.metaKey || e.ctrlKey) {
       if (inInput) return;
       if (e.key >= "1" && e.key <= "9") { e.preventDefault(); tabShortcut(+e.key); return; }
       if (e.key === "[") { e.preventDefault(); tabShortcut("prev"); return; }
       if (e.key === "]") { e.preventDefault(); tabShortcut("next"); return; }
+      if (e.key === "ArrowLeft") { e.preventDefault(); tabShortcut("prev"); return; }
+      if (e.key === "ArrowRight") { e.preventDefault(); tabShortcut("next"); return; }
       return; // other ⌘/ctrl combos aren't ours
     }
     if (inInput) return;
+
+    if (focusRegion === "toc") {
+      switch (e.key) {
+        case "ArrowDown": case "j": e.preventDefault(); tocMove(1); break;
+        case "ArrowUp": case "k": e.preventDefault(); tocMove(-1); break;
+        case "Enter": tocOpen(); break;
+      }
+      return;
+    }
+
+    // Default region: the tree (arrows default to it, per design). Only actual
+    // tree keys activate it, so other keys (e.g. "/") don't hijack the region.
+    const treeKeys = ["ArrowDown", "j", "ArrowUp", "k", "ArrowRight", "l", "ArrowLeft", "h", "Enter"];
+    if (!treeKeys.includes(e.key)) return;
+    if (focusRegion !== "tree") { focusRegion = "tree"; updateFocusRings(); }
     switch (e.key) {
       case "ArrowDown": case "j": e.preventDefault(); moveTreeFocus(1); break;
       case "ArrowUp": case "k": e.preventDefault(); moveTreeFocus(-1); break;
