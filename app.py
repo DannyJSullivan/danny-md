@@ -274,18 +274,23 @@ class Api:
 
 
 def classify(argv):
-    """Split command-line paths into (files, dirs), resolved to absolute paths.
-    Non-existent paths are reported on stderr and skipped."""
-    files, dirs = [], []
+    """Split command-line paths into (files, dirs, heading), resolved to
+    absolute paths. A `file.md#anchor` argument opens the file and scrolls to
+    that heading; `heading` is the anchor of the last file that carried one,
+    else None. Non-existent paths are reported on stderr and skipped."""
+    files, dirs, heading = [], [], None
     for arg in argv:
-        p = os.path.abspath(os.path.expanduser(arg))
+        path_part, sep, anchor = arg.partition("#")
+        p = os.path.abspath(os.path.expanduser(path_part))
         if os.path.isdir(p):
             dirs.append(p)
         elif os.path.isfile(p):
             files.append(p)
+            if sep and anchor:
+                heading = anchor
         else:
             print(f"danny-md: no such path, skipping: {arg}", file=sys.stderr)
-    return files, dirs
+    return files, dirs, heading
 
 
 def apply_launch_paths(cfg, argv):
@@ -296,7 +301,7 @@ def apply_launch_paths(cfg, argv):
     it's browsable in the tree. The frontend restores roots/tabs/active_path
     from the config on boot, so a fresh launch needs no separate IPC.
     """
-    files, dirs = classify(argv)
+    files, dirs, heading = classify(argv)
     for d in dirs:
         if d not in cfg["roots"]:
             cfg["roots"].append(d)
@@ -316,6 +321,7 @@ def apply_launch_paths(cfg, argv):
     if files:
         cfg["tabs"] = tabs
         cfg["active_path"] = files[-1]
+        cfg["pending_heading"] = heading
     return files, dirs
 
 
@@ -331,7 +337,7 @@ def instance_socket_path():
 
 def try_handoff(argv):
     """Send `argv` paths to a running instance. Returns True if handed off."""
-    files, dirs = classify(argv)
+    files, dirs, heading = classify(argv)
     if not files and not dirs:
         return False
     sock_path = instance_socket_path()
@@ -341,7 +347,7 @@ def try_handoff(argv):
         s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         s.settimeout(3.0)
         s.connect(sock_path)
-        s.sendall(json.dumps({"files": files, "dirs": dirs}).encode())
+        s.sendall(json.dumps({"files": files, "dirs": dirs, "heading": heading}).encode())
         s.close()
         return True
     except OSError:

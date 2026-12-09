@@ -90,7 +90,7 @@ ui/
   js/
     state.js          shared globals + helpers (esc, rootName)
     sidebar.js        scanRoot, tree, drag-reorder, collapse, resizer
-    document.js       renderDoc (draws a file), wide-mode toggle, highlight CSS
+    document.js       renderDoc (draws a file), wide-mode + font zoom, scroll memory, heading anchors, highlight CSS
     toc.js            table of contents (collapsible, resizable left panel)
     tabs.js           openFile + tab lifecycle (activate/close), tab bar
     search.js         live path filter (setFilter)
@@ -162,6 +162,16 @@ the others rely on.
    combos slip past the interception and reach our keydown handler; that's why
    closing a tab is ⌘⇧W (not ⌘W) and reopening is ⌘⇧T. The default menus also
    claim ⌘H/⌘Q/⌘X/⌘C/⌘V/⌘A/⌃⌘F, so avoid those as key equivalents too.
+   (⌘`=`/`+`/`-`/`0` are *not* intercepted — they reach JS, which is why the
+   font-size zoom uses them.)
+
+9. **CSS `zoom` does not scale text in this WKWebView.** The natural one-liner
+   for the font-size zoom (⌘+/⌘−) — `zoom: 1.1` — leaves computed font-sizes
+   and element heights untouched; it only distorts width
+   (`getBoundingClientRect().width` *shrinks* by the zoom factor). Scale
+   `font-size` instead: `#doc { font-size: calc(14px * var(--doc-scale, 1)) }`
+   with em-based headings/code, and set `--doc-scale` from JS. Verify with
+   `getComputedStyle(el).fontSize`, never with `zoom` or bounding rects.
 
 ---
 

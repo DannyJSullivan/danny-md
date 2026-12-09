@@ -74,6 +74,13 @@ python app.py
 - Wide layout — a "Wide" toggle in the document's top-right corner expands the
   content column (860px → 1500px) so tables and code spread across larger
   screens; the choice persists
+- Scroll position memory — each document remembers where you scrolled to, so
+  switching tabs and back keeps your place (in-memory, per session)
+- Font-size zoom — ⌘+ / ⌘− scale the document's text (50–200% in 10% steps),
+  ⌘0 resets; headings and code scale with it and the choice persists
+- Heading anchors from the CLI — `danny-md note.md#section` opens the file and
+  scrolls to that heading (matched by anchor slug or text, case-insensitive),
+  over both the fresh-launch and running-instance paths
 
 ## Up next
 

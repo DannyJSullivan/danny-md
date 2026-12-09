@@ -46,7 +46,8 @@
   height: 100%; display: flex; align-items: center; justify-content: center;
   color: var(--text-dim);
 }
-#doc { max-width: 860px; margin: 0 auto; padding: 32px 40px 96px; position: relative; }
+#doc { max-width: 860px; margin: 0 auto; padding: 32px 40px 96px; position: relative;
+  font-size: calc(14px * var(--doc-scale, 1)); }
 #doc.wide { max-width: 1500px; }
 /* Subtle wide-layout toggle pinned to the document's top-right corner. */
 .wide-toggle {
@@ -64,7 +65,7 @@
 #doc h3 { font-size: 1.15em; }
 #doc a { color: var(--accent); }
 #doc code {
-  font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: 0.89em/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
   background: var(--code-bg); padding: 2px 5px; border-radius: 4px;
 }
 #doc pre {

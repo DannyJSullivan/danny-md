@@ -34,6 +34,10 @@ workflows (handoffs, plans, research notes) made of many interlinked documents.
 - **Syntax highlighting** for fenced code blocks
 - **Wide layout** — a subtle "Wide" toggle in the document's top-right corner
   spreads the content column (tables, code) across larger screens; remembered
+- **Adjustable font size** — ⌘+ / ⌘− zooms the document (50–200%), ⌘0 resets;
+  remembered
+- **Keeps your place** — switching tabs remembers each document's scroll
+  position
 - **Read-only**, by design
 
 ## Requirements
@@ -66,9 +70,14 @@ to the filter box.
 
 ```bash
 python app.py note.md           # open a Markdown file
+python app.py note.md#section   # open and scroll to a heading
 python app.py some/folder       # add a folder as a root
 python app.py a.md b.md docs/   # mix both — the last file ends up active
 ```
+
+The `#section` suffix jumps to a heading — it matches the heading's anchor slug
+(`## Getting Started` → `#getting-started`) or its text, case-insensitively.
+Handy when an agent points you at a specific section.
 
 A file that isn't under an existing root gets its parent folder added as a
 root automatically, so it shows up in the tree.

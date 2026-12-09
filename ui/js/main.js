@@ -68,12 +68,15 @@ function scrollFocusedIntoView() {
 async function handleLaunch(payload) {
   const dirs = (payload && payload.dirs) || [];
   const files = (payload && payload.files) || [];
+  const heading = (payload && payload.heading) || null;
   for (const d of dirs) await addRootRuntime(d);
-  for (const f of files) {
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
     const parent = f.substring(0, f.lastIndexOf("/"));
     if (parent && !roots.some((r) => f.startsWith(r.path + "/"))) {
       await addRootRuntime(parent);
     }
+    if (i === files.length - 1 && heading) pendingHeading = heading;
     openFile(f);
   }
 }
@@ -85,6 +88,11 @@ async function boot() {
   updateSortToggle();
   wideMode = !!(await api.get_setting("wide_mode"));
   applyWideMode();
+  docScale = Number(await api.get_setting("doc_scale")) || 1;
+  applyFontSize();
+  // A CLI `file.md#heading` launch leaves the anchor here; scroll to it once.
+  pendingHeading = (await api.get_setting("pending_heading")) || null;
+  if (pendingHeading) api.set_setting("pending_heading", null);
   applyHighlight();
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyHighlight);
 
@@ -146,6 +154,10 @@ async function boot() {
       return;
     }
     if (e.metaKey || e.ctrlKey) {
+      // Font size is a view preference, so it works even inside inputs.
+      if (e.key === "=" || e.key === "+") { e.preventDefault(); adjustFontSize(0.1); return; }
+      if (e.key === "-") { e.preventDefault(); adjustFontSize(-0.1); return; }
+      if (e.key === "0") { e.preventDefault(); resetFontSize(); return; }
       if (inInput) return;
       if (e.shiftKey && e.key.toLowerCase() === "w") { e.preventDefault(); closeTab(activePath); return; }
       if (e.shiftKey && e.key.toLowerCase() === "t") { e.preventDefault(); reopenLastTab(); return; }
