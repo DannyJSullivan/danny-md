@@ -78,6 +78,17 @@ event; `add_root` persists hand-added roots. The `danny-md` bash wrapper
 resolves its own symlink and execs `.venv/bin/python app.py "$@"` (drop it on
 PATH).
 
+**macOS app bundle + icon:** `make-app.sh` assembles `build/danny-md.app` — a
+minimal bundle (Info.plist, a launcher that bakes in this repo's path and execs
+its `.venv` python + `app.py`, and `icon.icns`) — so the app can be pinned to
+the Dock once and survive code changes (the launcher always runs the latest
+code; the Dock keys off bundle ID + location, not code). `--install` copies it
+to `~/Applications`. The icon is `assets/icon.svg` (a hand-drawn "d" + typeset
+".md" on a teal squircle); the script rasterizes it with `sips` into a full
+`.iconset` and packs it with `iconutil` — macOS built-ins only, no extra deps.
+Rebuild only when the icon, bundle ID, or repo path changes — never for code
+edits.
+
 ### Frontend — `ui/` (modular, still no build step)
 
 ```

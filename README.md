@@ -95,6 +95,19 @@ If the viewer is already running, the file opens as a tab in that window
 instead of launching a second one — handy for repeated calls from a script or
 an agent. With no instance running, it launches normally.
 
+## macOS app bundle
+
+`make-app.sh` wraps the repo in a minimal `danny-md.app` — no PyInstaller, just
+an Info.plist, a launcher, and an icon — so you can pin it to your Dock:
+
+```bash
+./make-app.sh --install     # build, then copy to ~/Applications
+```
+
+Drag `~/Applications/danny-md.app` onto your Dock once; the pin survives code
+changes. The icon is `assets/icon.svg`, regenerated with macOS built-ins
+(`sips` + `iconutil`).
+
 ## Configuration
 
 Roots and UI preferences live in `~/.config/mdview/config.json`, written

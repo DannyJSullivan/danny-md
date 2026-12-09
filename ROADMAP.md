@@ -81,6 +81,10 @@ python app.py
 - Heading anchors from the CLI — `danny-md note.md#section` opens the file and
   scrolls to that heading (matched by anchor slug or text, case-insensitive),
   over both the fresh-launch and running-instance paths
+- macOS app bundle + custom icon — `make-app.sh` wraps the repo in a minimal
+  `danny-md.app` (Info.plist + launcher + icon, no PyInstaller) that can be
+  pinned to the Dock once and survives code changes; the icon is a custom
+  "d.md" monogram (`assets/icon.svg` → `.icns` via built-in `sips`/`iconutil`)
 
 ## Up next
 
@@ -93,7 +97,9 @@ python app.py
   single document into one `#doc`; this needs it to host several simultaneous
   views with independent scroll. The tab drag-to-reorder work is the groundwork.
 - `watchdog`-based instant refresh instead of the 10-second poll
-- PyInstaller standalone `.app` bundle
+- PyInstaller fully-standalone bundle (no repo dependency) — the lightweight
+  `danny-md.app` wrapper already covers Dock pinning; this would let the app
+  run without the repo present
 - Port the frontend to Tauri (frontend is portable as-is; only the `Api`
   class would need a Rust port)
 
