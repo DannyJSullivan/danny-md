@@ -115,7 +115,7 @@ async function boot() {
 
   // Keyboard navigation. Tab cycles focus regions (filter → tree → TOC);
   // arrows (or j/k) navigate the focused region, defaulting to the tree.
-  // ⌘1-9 / ⌘[ / ⌘] / ⌘← / ⌘→ switch document tabs.
+  // ⌘1-9 / ⌘[ / ⌘] / ⌘← / ⌘→ switch tabs; ⌘⇧← / ⌘⇧→ move the active tab.
   document.addEventListener("keydown", (e) => {
     const inInput = e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA";
 
@@ -126,6 +126,8 @@ async function boot() {
     }
     if (e.metaKey || e.ctrlKey) {
       if (inInput) return;
+      if (e.key === "ArrowLeft" && e.shiftKey) { e.preventDefault(); moveTab(-1); return; }
+      if (e.key === "ArrowRight" && e.shiftKey) { e.preventDefault(); moveTab(1); return; }
       if (e.key >= "1" && e.key <= "9") { e.preventDefault(); tabShortcut(+e.key); return; }
       if (e.key === "[") { e.preventDefault(); tabShortcut("prev"); return; }
       if (e.key === "]") { e.preventDefault(); tabShortcut("next"); return; }

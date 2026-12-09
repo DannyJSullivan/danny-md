@@ -31,6 +31,19 @@ function tabShortcut(dir) {
   if (next) activateTab(next);
 }
 
+// ⌘⇧← / ⌘⇧→ move the active tab one position in the bar — the keyboard
+// equivalent of drag-reorder. The tab stays active; no-op at either edge.
+function moveTab(dir) {
+  if (tabs.length < 2) return;
+  const idx = tabs.indexOf(activePath);
+  const next = idx + dir;
+  if (idx === -1 || next < 0 || next >= tabs.length) return;
+  const [moved] = tabs.splice(idx, 1);
+  tabs.splice(next, 0, moved);
+  persistTabs();
+  renderTabs();
+}
+
 function closeTab(path) {
   const idx = tabs.indexOf(path);
   if (idx === -1) return;

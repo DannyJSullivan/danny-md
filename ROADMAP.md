@@ -61,7 +61,8 @@ python app.py
   regions (filter → tree → TOC, skipping any that aren't available), arrows
   navigate within the focused region (defaulting to the tree), and the TOC gains
   keyboard navigation (arrows move, Enter scrolls to a section); ⌘←/⌘→ also
-  switch document tabs alongside ⌘[/⌘]
+  switch document tabs alongside ⌘[/⌘], and ⌘⇧←/⌘⇧→ move the active tab
+  (a keyboard stand-in for drag-reorder)
 
 ## Up next
 
