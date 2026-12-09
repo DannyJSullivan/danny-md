@@ -63,6 +63,8 @@ python app.py
   keyboard navigation (arrows move, Enter scrolls to a section); ⌘←/⌘→ also
   switch document tabs alongside ⌘[/⌘], and ⌘⇧←/⌘⇧→ move the active tab
   (a keyboard stand-in for drag-reorder)
+- Tab close/reopen — ⌘⇧W closes the active tab and ⌘⇧T reopens the last one
+  closed (⌘W itself is reserved by pywebview for closing the window)
 
 ## Up next
 

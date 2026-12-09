@@ -1,6 +1,8 @@
 /* tabs.js — the tab bar and the lifecycle of open documents.
    openFile() is the entry point used by the sidebar and search modules. */
 
+let lastClosedTab = null; // last closed tab path, for ⌘⇧T (in-memory only)
+
 function openFile(path) {
   if (!tabs.includes(path)) tabs.push(path);
   activePath = path;
@@ -48,6 +50,7 @@ function closeTab(path) {
   const idx = tabs.indexOf(path);
   if (idx === -1) return;
   tabs.splice(idx, 1);
+  lastClosedTab = path; // remember for ⌘⇧T
   if (activePath === path) {
     // Prefer the tab to the right, then the one to the left.
     activePath = tabs[idx] || tabs[idx - 1] || null;
@@ -60,6 +63,16 @@ function closeTab(path) {
   } else {
     showPlaceholder();
   }
+}
+
+// ⌘⇧T — reopen the last closed tab (a safety net for accidental closes).
+// In-memory only, single level; the tab returns at the end of the bar.
+function reopenLastTab() {
+  const path = lastClosedTab;
+  if (!path) return;
+  lastClosedTab = null;
+  if (tabs.includes(path)) activateTab(path); // already open — just switch to it
+  else openFile(path);
 }
 
 function renderTabs() {

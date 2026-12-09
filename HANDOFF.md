@@ -141,6 +141,14 @@ the others rely on.
    Tab-cycling and the TOC region are handled in the same handler; the tree /
    TOC focus rings each gate on `focusRegion` so only one shows at a time.
 
+8. **⌘W / ⌘Q (and ⌘ + lowercase x/c/v/a/z/w) never reach the web page.**
+   pywebview's Cocoa backend intercepts these in `WebKitHost.keyDown:` before
+   dispatching to JavaScript — ⌘W closes the *window* (`performClose:`) and ⌘Q
+   quits. Holding Shift makes `event.characters()` uppercase, so ⌘⇧+letter
+   combos slip past the interception and reach our keydown handler; that's why
+   closing a tab is ⌘⇧W (not ⌘W) and reopening is ⌘⇧T. The default menus also
+   claim ⌘H/⌘Q/⌘X/⌘C/⌘V/⌘A/⌃⌘F, so avoid those as key equivalents too.
+
 ---
 
 ## Current state
