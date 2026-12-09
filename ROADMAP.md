@@ -68,7 +68,9 @@ python app.py
 - Command-line launch — `danny-md note.md` (or `python app.py note.md`) opens a
   file directly; folders passed as args are added as roots, and a file outside
   existing roots gets its parent folder added automatically. A `danny-md`
-  wrapper script is included for putting on PATH
+  wrapper script is included for putting on PATH. If the viewer is already
+  running, paths are handed to it over a local socket (opening as a tab in the
+  existing window) rather than launching a second instance
 
 ## Up next
 

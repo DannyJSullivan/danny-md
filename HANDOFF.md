@@ -64,15 +64,19 @@ max_files=5000)` (recursive, skips hidden dirs/files, matches
 `["fenced_code", "codehilite", "tables", "toc", "sane_lists"]`; raw HTML in
 Markdown renders as-is (acceptable — owner's own notes).
 
-**Command-line launch:** `main()` reads `sys.argv`; `apply_launch_paths(cfg,
-argv)` writes any paths into the config *before* the window loads — folders
-become roots, files become tabs (the last one is `active_path`), and a file
-outside all roots gets its parent folder added as a root. The frontend's normal
-session-restore then opens them, so no IPC is needed. The `danny-md` bash
-wrapper at the repo root resolves its own symlink and execs
-`.venv/bin/python app.py "$@"` (drop it on PATH). Each launch is a fresh
-process/window — there's no instance reuse yet (calling it while the app is
-running opens a second window).
+**Command-line launch + instance reuse:** `main()` reads `sys.argv`. If a
+`danny-md …` call arrives while an instance is already running, `try_handoff`
+connects to a local Unix socket (`~/.config/mdview/instance.sock`) and sends the
+typed paths; the running instance's listener thread calls the frontend's
+`handleLaunch()` (via `evaluate_js`, which is main-thread-safe through
+`AppHelper.callAfter`) to open them — no second window. With no instance
+running, `apply_launch_paths(cfg, argv)` writes the paths into the config
+*before* the window loads (folders → roots, files → tabs, last one
+`active_path`; orphan files get their parent rooted) and the frontend's
+session-restore opens them. The listener starts from the window's `loaded`
+event; `add_root` persists hand-added roots. The `danny-md` bash wrapper
+resolves its own symlink and execs `.venv/bin/python app.py "$@"` (drop it on
+PATH).
 
 ### Frontend — `ui/` (modular, still no build step)
 

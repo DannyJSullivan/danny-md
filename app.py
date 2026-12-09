@@ -8,6 +8,7 @@ macOS window (WKWebView via pywebview). No editing, no Electron.
 
 import json
 import os
+import socket
 import subprocess
 import sys
 import threading
@@ -116,6 +117,18 @@ class Api:
             if added:
                 save_config(self.config)
         return added
+
+    def add_root(self, path):
+        """Add one specific folder as a root (used by the CLI hand-off path,
+        where there's no folder picker). Returns True if it was added."""
+        if not isinstance(path, str) or not os.path.isdir(path):
+            return False
+        with self._lock:
+            if path not in self.config["roots"]:
+                self.config["roots"].append(path)
+                save_config(self.config)
+                return True
+        return False
 
     def remove_root(self, path):
         with self._lock:
@@ -260,14 +273,9 @@ class Api:
         return results
 
 
-def apply_launch_paths(cfg, argv):
-    """Apply command-line paths to `cfg` (in place) before the window loads.
-
-    Directories become roots; files open in tabs (the last one active). A file
-    that isn't already under a root gets its parent folder added as a root so
-    it's browsable in the tree. The frontend restores roots/tabs/active_path
-    from the config on boot, so a fresh launch needs no separate IPC.
-    """
+def classify(argv):
+    """Split command-line paths into (files, dirs), resolved to absolute paths.
+    Non-existent paths are reported on stderr and skipped."""
     files, dirs = [], []
     for arg in argv:
         p = os.path.abspath(os.path.expanduser(arg))
@@ -277,7 +285,18 @@ def apply_launch_paths(cfg, argv):
             files.append(p)
         else:
             print(f"danny-md: no such path, skipping: {arg}", file=sys.stderr)
+    return files, dirs
 
+
+def apply_launch_paths(cfg, argv):
+    """Apply command-line paths to `cfg` (in place) before the window loads.
+
+    Directories become roots; files open in tabs (the last one active). A file
+    that isn't already under a root gets its parent folder added as a root so
+    it's browsable in the tree. The frontend restores roots/tabs/active_path
+    from the config on boot, so a fresh launch needs no separate IPC.
+    """
+    files, dirs = classify(argv)
     for d in dirs:
         if d not in cfg["roots"]:
             cfg["roots"].append(d)
@@ -300,9 +319,73 @@ def apply_launch_paths(cfg, argv):
     return files, dirs
 
 
+# ---------- instance reuse (one running window) ----------
+# A `danny-md file.md` call hands its paths to an already-running instance over
+# a local Unix socket instead of opening a second window. The listener calls
+# the frontend's handleLaunch(); pywebview's evaluate_js is safe off the main
+# thread (it schedules the JS via AppHelper.callAfter and waits on a semaphore).
+
+def instance_socket_path():
+    return os.path.join(os.path.dirname(CONFIG_PATH), "instance.sock")
+
+
+def try_handoff(argv):
+    """Send `argv` paths to a running instance. Returns True if handed off."""
+    files, dirs = classify(argv)
+    if not files and not dirs:
+        return False
+    sock_path = instance_socket_path()
+    if not os.path.exists(sock_path):
+        return False
+    try:
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        s.settimeout(3.0)
+        s.connect(sock_path)
+        s.sendall(json.dumps({"files": files, "dirs": dirs}).encode())
+        s.close()
+        return True
+    except OSError:
+        return False
+
+
+def start_listener(window):
+    """Accept hand-offs from future CLI calls and open them in `window`."""
+    sock_path = instance_socket_path()
+    try:
+        os.unlink(sock_path)  # clear a stale socket left by a previous instance
+    except OSError:
+        pass
+    try:
+        server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        server.bind(sock_path)
+        server.listen(8)
+    except OSError as exc:
+        print(f"danny-md: instance listener disabled ({exc})", file=sys.stderr)
+        return
+
+    def serve():
+        while True:
+            try:
+                conn, _ = server.accept()
+            except OSError:
+                return
+            try:
+                data = conn.recv(1 << 16)
+                conn.close()
+                if data:
+                    payload = json.loads(data.decode())
+                    window.evaluate_js("handleLaunch(%s)" % json.dumps(payload))
+            except (OSError, ValueError):
+                pass
+
+    threading.Thread(target=serve, daemon=True).start()
+
+
 def main():
-    api = Api()
     argv = sys.argv[1:]
+    if argv and try_handoff(argv):
+        return  # a running instance will open these; don't launch a new window
+    api = Api()
     if argv:
         apply_launch_paths(api.config, argv)
         save_config(api.config)
@@ -315,7 +398,12 @@ def main():
         min_size=(720, 420),
         text_select=True,
     )
-    window.events.loaded += lambda: setattr(api, "window", window)
+
+    def on_loaded():
+        api.window = window
+        start_listener(window)
+
+    window.events.loaded += on_loaded
     webview.start()
 
 

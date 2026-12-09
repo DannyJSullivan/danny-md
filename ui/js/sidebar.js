@@ -28,6 +28,18 @@ async function addFolder() {
   renderSidebar();
 }
 
+// Add one root folder at runtime — used when a CLI hand-off arrives while this
+// instance is already running (see handleLaunch in main.js). Persists the root
+// via the backend, then scans + renders it like addFolder does.
+async function addRootRuntime(path) {
+  if (roots.some((r) => r.path === path)) return;
+  await api.add_root(path);
+  const root = { path: path, name: rootName(path), exists: true, files: [], mtimes: {}, expanded: new Set(), collapsed: false, searchCollapsed: new Set() };
+  roots.push(root);
+  await scanRoot(root);
+  renderSidebar();
+}
+
 function setSortMode(mode) {
   if (sortMode === mode) return;
   sortMode = mode;

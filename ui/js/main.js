@@ -61,6 +61,23 @@ function scrollFocusedIntoView() {
   }
 }
 
+// Handle a hand-off from a `danny-md ...` CLI call that arrived while this
+// instance was already running (see start_listener in app.py). Mirrors
+// apply_launch_paths: folders become roots, files open in tabs (last one
+// active), and a file outside all roots gets its parent folder added as a root.
+async function handleLaunch(payload) {
+  const dirs = (payload && payload.dirs) || [];
+  const files = (payload && payload.files) || [];
+  for (const d of dirs) await addRootRuntime(d);
+  for (const f of files) {
+    const parent = f.substring(0, f.lastIndexOf("/"));
+    if (parent && !roots.some((r) => f.startsWith(r.path + "/"))) {
+      await addRootRuntime(parent);
+    }
+    openFile(f);
+  }
+}
+
 async function boot() {
   api = window.pywebview.api;
   const savedSort = await api.get_setting("sort_mode");

@@ -80,7 +80,9 @@ ln -s /path/to/danny-md/danny-md /usr/local/bin/danny-md
 danny-md note.md
 ```
 
-Each invocation opens the viewer in a new window.
+If the viewer is already running, the file opens as a tab in that window
+instead of launching a second one — handy for repeated calls from a script or
+an agent. With no instance running, it launches normally.
 
 ## Configuration
 
