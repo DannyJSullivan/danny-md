@@ -88,7 +88,41 @@ python app.py
 
 ## Up next
 
-*(Nothing pending — the backlog is clear. See "Later / ideas" below.)*
+*(Planned for the next session — decisions are already made, so it's ready to
+build. On deck in this order:)*
+
+**Phase 1 — Quick-open palette + recent files (unified).** ⌘P opens a centered
+palette: an empty query shows recent files, and typing fuzzy-matches every
+filename / path (pure frontend — the file list is already in memory). Recent
+files persist in config.
+
+**Phase 2 — Watch mode.** `watchdog` (pip dep — confirmed) watches the roots via
+macOS FSEvents so new/changed files appear instantly instead of waiting on the
+10s poll. **Also drop the per-root `⟳` refresh button** (`sidebar.js`) once this
+lands — auto-refresh makes it redundant.
+
+**Phase 3 — Settings panel + open-in-editor + TOC scrollspy.** A modal settings
+surface — the canonical home for app preferences: theme (3-state
+system/light/dark), editor command, default font size, wide mode, and focus
+mode. The Wide button stays as a quick shortcut. A new "open in editor"
+context-menu item launches the configured editor. TOC scrollspy highlights the
+current heading while scrolling; focus/typewriter mode keeps the reading line
+centered.
+
+**Phase 4 — Keymap reference (option A).** The settings panel lists every current
+shortcut. Reference only — no remapping (a full keybinding editor was judged
+overkill for a personal viewer; revisit if the need arises).
+
+### Decisions locked in
+- **Editor: Zed** — prefer a `zeditor` command, fall back to
+  `/Applications/Zed.app/Contents/MacOS/cli` (its CLI isn't on PATH, so resolve
+  at runtime).
+- **Watch mode: `watchdog`** — one small pip dep, same category as
+  markdown/pygments.
+- **Keymaps: reference only (A)** — remapping deferred.
+- **Settings: one modal panel** — existing quick toggles (Wide) stay as shortcuts.
+- **Recent files + quick-open unified** in the ⌘P palette.
+- **Watch mode ⇒ remove the `⟳` refresh button(s).**
 
 ## Later / ideas
 
@@ -96,7 +130,6 @@ python app.py
   side (and possibly other arrangements). The content pane currently renders a
   single document into one `#doc`; this needs it to host several simultaneous
   views with independent scroll. The tab drag-to-reorder work is the groundwork.
-- `watchdog`-based instant refresh instead of the 10-second poll
 - PyInstaller fully-standalone bundle (no repo dependency) — the lightweight
   `danny-md.app` wrapper already covers Dock pinning; this would let the app
   run without the repo present
