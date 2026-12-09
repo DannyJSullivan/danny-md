@@ -258,15 +258,21 @@ function renderSidebar() {
   }
 }
 
+// Below this width the topbar stacks the filter onto its own row (see the
+// .narrow rules in sidebar.css) so the controls never overlap or get squeezed.
+const SIDEBAR_NARROW = 240;
+
 function initResizer() {
   const sidebar = $("#sidebar");
   const handle = $("#resizer");
+  const applyWidth = (w) => {
+    sidebar.style.width = w + "px";
+    sidebar.style.minWidth = w + "px";
+    sidebar.classList.toggle("narrow", w < SIDEBAR_NARROW);
+  };
   api.get_setting("sidebar_width").then((saved) => {
     const w = parseInt(saved, 10);
-    if (w >= 180 && w <= 600) {
-      sidebar.style.width = w + "px";
-      sidebar.style.minWidth = w + "px";
-    }
+    if (w >= 180 && w <= 600) applyWidth(w);
   });
   let dragging = false;
   handle.addEventListener("mousedown", (e) => {
@@ -276,9 +282,7 @@ function initResizer() {
   });
   document.addEventListener("mousemove", (e) => {
     if (!dragging) return;
-    const w = Math.min(Math.max(e.clientX, 180), 600);
-    sidebar.style.width = w + "px";
-    sidebar.style.minWidth = w + "px";
+    applyWidth(Math.min(Math.max(e.clientX, 180), 600));
   });
   document.addEventListener("mouseup", () => {
     if (!dragging) return;

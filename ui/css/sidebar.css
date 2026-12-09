@@ -36,6 +36,14 @@
 #clearBtn:hover { color: var(--text); background: var(--hover); }
 #addBtn { flex: 0 0 auto; }
 
+/* Responsive topbar: below a threshold width the JS adds .narrow to #sidebar,
+   which stacks the filter onto its own full-width row (Path/Text + add button
+   drop to a second row). The filter input has a hard ~36px floor from its
+   padding, so sharing one row at narrow widths makes it overflow onto the
+   toggle; stacking keeps every control usable. */
+#sidebar.narrow .topbar { flex-wrap: wrap; }
+#sidebar.narrow .filter-wrap { flex: 1 1 100%; }
+
 #roots { overflow-y: auto; flex: 1; padding: 6px 0; }
 .root { margin-bottom: 10px; }
 .root-header {

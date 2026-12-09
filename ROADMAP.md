@@ -41,12 +41,12 @@ python app.py
 - Right-click context menu on files (tree, tabs, search results) — **Open in
   Finder**, **Copy full path**, **Copy relative path**, with a toast for copy
   feedback
+- Responsive sidebar topbar — below 240px the filter stacks onto its own full
+  width (Path/Text + add button drop to a second row) so the controls never
+  overlap or get squeezed
 
 ## Up next
 
-- [ ] Sidebar top bar at narrow widths — at the 180px minimum the filter
-      input, Path/Text toggle, and add-folder button overlap/overflow; needs a
-      responsive layout (compact controls, wrapping, or a higher minimum width)
 - [ ] TOC: drag-to-resize the contents bar (collapse-to-strip already exists)
 - [ ] Context menu on folders — right-click should work on folders too
       (Open in Finder, Copy full/relative path), not just files
