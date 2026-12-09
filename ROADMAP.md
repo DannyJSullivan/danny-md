@@ -65,6 +65,10 @@ python app.py
   (a keyboard stand-in for drag-reorder)
 - Tab close/reopen — ⌘⇧W closes the active tab and ⌘⇧T reopens the last one
   closed (⌘W itself is reserved by pywebview for closing the window)
+- Command-line launch — `danny-md note.md` (or `python app.py note.md`) opens a
+  file directly; folders passed as args are added as roots, and a file outside
+  existing roots gets its parent folder added automatically. A `danny-md`
+  wrapper script is included for putting on PATH
 
 ## Up next
 

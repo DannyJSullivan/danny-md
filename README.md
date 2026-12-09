@@ -58,6 +58,30 @@ python app.py
 Click **＋** to add a folder, then click any file to open it. Press `/` to jump
 to the filter box.
 
+## Command line
+
+`app.py` accepts files and folders as arguments:
+
+```bash
+python app.py note.md           # open a Markdown file
+python app.py some/folder       # add a folder as a root
+python app.py a.md b.md docs/   # mix both — the last file ends up active
+```
+
+A file that isn't under an existing root gets its parent folder added as a
+root automatically, so it shows up in the tree.
+
+There's also a `danny-md` wrapper script in the repo root. Symlink it onto
+your PATH to launch from anywhere — handy for scripts and agent workflows
+(Claude Code and the like):
+
+```bash
+ln -s /path/to/danny-md/danny-md /usr/local/bin/danny-md
+danny-md note.md
+```
+
+Each invocation opens the viewer in a new window.
+
 ## Configuration
 
 Roots and UI preferences live in `~/.config/mdview/config.json`, written

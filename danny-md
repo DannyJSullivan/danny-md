@@ -1,0 +1,23 @@
+#!/bin/bash
+# danny-md — launch the danny-md Markdown viewer, optionally opening files/folders.
+#
+# Usage:
+#   danny-md                  normal launch (restores your last session)
+#   danny-md note.md          open a Markdown file in a tab
+#   danny-md some/folder      add a folder as a root
+#   danny-md a.md b.md dir/   mix files and folders (last file becomes active)
+#
+# Install on your PATH so your shell / Claude Code can call it:
+#   ln -s "/Users/dannysullivan/Documents/repos/danny-md/danny-md" /usr/local/bin/danny-md
+set -euo pipefail
+
+# Resolve this script's real directory, following symlinks.
+source_path="${BASH_SOURCE[0]}"
+while [ -L "$source_path" ]; do
+  dir="$(cd -P "$(dirname "$source_path")" && pwd)"
+  source_path="$(readlink "$source_path")"
+  [ "${source_path:0:1}" = "/" ] || source_path="$dir/$source_path"
+done
+here="$(cd -P "$(dirname "$source_path")" && pwd)"
+
+exec "$here/.venv/bin/python" "$here/app.py" "$@"

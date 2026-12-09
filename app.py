@@ -9,6 +9,7 @@ macOS window (WKWebView via pywebview). No editing, no Electron.
 import json
 import os
 import subprocess
+import sys
 import threading
 import webbrowser
 
@@ -259,8 +260,52 @@ class Api:
         return results
 
 
+def apply_launch_paths(cfg, argv):
+    """Apply command-line paths to `cfg` (in place) before the window loads.
+
+    Directories become roots; files open in tabs (the last one active). A file
+    that isn't already under a root gets its parent folder added as a root so
+    it's browsable in the tree. The frontend restores roots/tabs/active_path
+    from the config on boot, so a fresh launch needs no separate IPC.
+    """
+    files, dirs = [], []
+    for arg in argv:
+        p = os.path.abspath(os.path.expanduser(arg))
+        if os.path.isdir(p):
+            dirs.append(p)
+        elif os.path.isfile(p):
+            files.append(p)
+        else:
+            print(f"danny-md: no such path, skipping: {arg}", file=sys.stderr)
+
+    for d in dirs:
+        if d not in cfg["roots"]:
+            cfg["roots"].append(d)
+
+    tabs = cfg.get("tabs", [])
+    if not isinstance(tabs, list):
+        tabs = []
+    for f in files:
+        # Make the file browsable: add its parent as a root unless an existing
+        # root already contains it.
+        if not any(f.startswith(r + os.sep) for r in cfg["roots"]):
+            parent = os.path.dirname(f)
+            if parent and parent not in cfg["roots"]:
+                cfg["roots"].append(parent)
+        if f not in tabs:
+            tabs.append(f)
+    if files:
+        cfg["tabs"] = tabs
+        cfg["active_path"] = files[-1]
+    return files, dirs
+
+
 def main():
     api = Api()
+    argv = sys.argv[1:]
+    if argv:
+        apply_launch_paths(api.config, argv)
+        save_config(api.config)
     window = webview.create_window(
         "danny-md",
         os.path.join(HERE, "ui", "index.html"),
