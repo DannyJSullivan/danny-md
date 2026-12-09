@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4F46E5"/>
-      <stop offset="1" stop-color="#7C3AED"/>
+      <stop offset="0" stop-color="#0D9488"/>
+      <stop offset="1" stop-color="#06B6D4"/>
     </linearGradient>
     <radialGradient id="glow" cx="0.28" cy="0.22" r="0.95">
-      <stop offset="0" stop-color="#9D8DF8" stop-opacity="0.5"/>
-      <stop offset="1" stop-color="#9D8DF8" stop-opacity="0"/>
+      <stop offset="0" stop-color="#5EEAD4" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#5EEAD4" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="d" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFFFFF"/>
       <stop offset="1" stop-color="#DDE3FF"/>
     </linearGradient>
@@ -18,8 +18,12 @@
   <rect width="1024" height="1024" rx="229" fill="url(#bg)"/>
   <rect width="1024" height="1024" rx="229" fill="url(#glow)"/>
 
-  <!-- custom monogram M: bold rounded strokes, white-to-lavender -->
-  <path d="M 288 684 L 288 340 L 512 540 L 736 340 L 736 684"
-        fill="none" stroke="url(#m)" stroke-width="88"
-        stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- "d": geometric bowl + ascender stem (the hero mark) -->
+  <circle cx="368" cy="596" r="116" fill="none" stroke="url(#d)" stroke-width="58"/>
+  <line x1="484" y1="334" x2="484" y2="712" stroke="url(#d)" stroke-width="58" stroke-linecap="round"/>
+
+  <!-- ".md" suffix, baseline-aligned with the d -->
+  <text x="556" y="741"
+        font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+        font-size="146" font-weight="600" fill="#99F6E4">.md</text>
 </svg>
