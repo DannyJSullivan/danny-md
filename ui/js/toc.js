@@ -6,6 +6,8 @@
    resize / sidebar drag so it steps aside instead of squeezing the doc. */
 
 const TOC_MIN_CONTENT_WIDTH = 640; // px of content pane needed to show the TOC
+const TOC_MIN_WIDTH = 150; // bounds for drag-resizing the expanded TOC
+const TOC_MAX_WIDTH = 400;
 
 let tocAvailable = false; // does the current document have headings for a TOC?
 let tocCollapsed = false; // user preference: collapse to a slim strip?
@@ -88,7 +90,41 @@ function setTocCollapsed(collapsed) {
 
 function updateTocVisibility() {
   const wideEnough = $("#content").offsetWidth >= TOC_MIN_CONTENT_WIDTH;
-  $("#toc").hidden = !(tocAvailable && wideEnough);
+  const show = tocAvailable && wideEnough;
+  $("#toc").hidden = !show;
+  // The resize handle only makes sense while the TOC is visible and expanded.
+  $("#tocResizer").hidden = !(show && !tocCollapsed);
+}
+
+function initTocResizer() {
+  const toc = $("#toc");
+  const handle = $("#tocResizer");
+  let dragging = false;
+  let dragStartX = 0;
+  let dragStartWidth = 230;
+  let dragWidth = 230;
+  handle.addEventListener("mousedown", (e) => {
+    dragging = true;
+    dragStartX = e.clientX;
+    dragStartWidth = dragWidth =
+      parseInt(getComputedStyle(toc).getPropertyValue("--toc-width"), 10) || 230;
+    handle.classList.add("active");
+    e.preventDefault();
+  });
+  document.addEventListener("mousemove", (e) => {
+    if (!dragging) return;
+    dragWidth = Math.min(
+      Math.max(dragStartWidth + (e.clientX - dragStartX), TOC_MIN_WIDTH),
+      TOC_MAX_WIDTH
+    );
+    toc.style.setProperty("--toc-width", dragWidth + "px");
+  });
+  document.addEventListener("mouseup", () => {
+    if (!dragging) return;
+    dragging = false;
+    handle.classList.remove("active");
+    api.set_setting("toc_width", dragWidth);
+  });
 }
 
 function initToc() {
@@ -96,6 +132,13 @@ function initToc() {
     tocCollapsed = saved === true || saved === "true";
     renderToc(); // re-render with the restored preference
   });
+  api.get_setting("toc_width").then((saved) => {
+    const w = parseInt(saved, 10);
+    if (w >= TOC_MIN_WIDTH && w <= TOC_MAX_WIDTH) {
+      $("#toc").style.setProperty("--toc-width", w + "px");
+    }
+  });
+  initTocResizer();
   // Re-check visibility whenever the content pane resizes.
   tocObserver = new ResizeObserver(() => updateTocVisibility());
   tocObserver.observe($("#content"));

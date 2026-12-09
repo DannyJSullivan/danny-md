@@ -35,9 +35,9 @@ python app.py
   results in tabs
 - Multi-token path search — a file matches when every whitespace-separated
   token appears in its path, so "961 ticket" finds `…/sek-961-research/ticket.md`
-- Table of contents — a collapsible left-side panel for any document with
-  headings; clicking an entry scrolls to that section, and it hides when the
-  pane is too narrow to fit it beside the doc
+- Table of contents — a collapsible, drag-resizable left-side panel for any
+  document with headings; clicking an entry scrolls to that section, and it
+  hides when the pane is too narrow to fit it beside the doc
 - Right-click context menu on files (tree, tabs, search results) — **Open in
   Finder**, **Copy full path**, **Copy relative path**, with a toast for copy
   feedback
@@ -47,7 +47,6 @@ python app.py
 
 ## Up next
 
-- [ ] TOC: drag-to-resize the contents bar (collapse-to-strip already exists)
 - [ ] Context menu on folders — right-click should work on folders too
       (Open in Finder, Copy full/relative path), not just files
 - [ ] Sort by modified time + show mtime in the sidebar
@@ -55,6 +54,11 @@ python app.py
 - [ ] In-document link handling — internal `.md` links open in the viewer,
       external `http(s)` links open in the browser
       (backend `open_external` ready; needs click interception)
+- [ ] Preserve Markdown formatting when copying — selecting text in a document
+      and copying should keep its Markdown (headings, bold, links, code)
+      instead of flattening to plain text. Needs a copy-event intercept +
+      HTML→Markdown conversion (likely a small vendored converter such as
+      Turndown)
 
 ## Later / ideas
 
