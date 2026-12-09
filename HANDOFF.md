@@ -89,7 +89,7 @@ ui/
 Plain `<script>` tags (no ES modules, no bundler). **Load order matters** —
 `index.html` loads them `state → sidebar → document → toc → tabs → search →
 contentsearch → contextmenu → links → main`; `state.js` declares the shared globals (`api`, `roots`,
-`tabs`, `activePath`, `filterText`, `searchMode`, `sortMode`, `dragRootPath`, `dragTabPath`)
+`tabs`, `activePath`, `filterText`, `searchMode`, `sortMode`, `focusedPath`, `dragRootPath`, `dragTabPath`)
 the others rely on.
 
 ---

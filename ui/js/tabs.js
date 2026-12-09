@@ -19,6 +19,18 @@ function activateTab(path) {
   renderSidebar();
 }
 
+// ⌘1-9 jump to a tab by position; ⌘[ / ⌘] step to the previous/next tab.
+// dir is a number (1-9) or the strings "prev" / "next".
+function tabShortcut(dir) {
+  if (tabs.length === 0) return;
+  const idx = tabs.indexOf(activePath);
+  let next;
+  if (dir === "next") next = tabs[Math.min(tabs.length - 1, idx + 1)];
+  else if (dir === "prev") next = tabs[Math.max(0, idx - 1)];
+  else if (dir >= 1 && dir <= 9) next = tabs[dir - 1];
+  if (next) activateTab(next);
+}
+
 function closeTab(path) {
   const idx = tabs.indexOf(path);
   if (idx === -1) return;

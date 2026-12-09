@@ -38,12 +38,34 @@ async function boot() {
       if (searchMode === "text") openFirstContentResult();
       else openFirstMatch();
     }
-    if (e.key === "Escape") setFilter("");
+    if (e.key === "Escape") { setFilter(""); $("#filter").blur(); }
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "/" && document.activeElement !== $("#filter")) {
       e.preventDefault();
       $("#filter").focus();
+    }
+  });
+
+  // Keyboard navigation: ⌘1-9 / ⌘[ / ⌘] switch tabs; arrows (or j/k/h/l)
+  // move the tree focus, →/← expand/collapse, Enter opens. Tree keys are
+  // ignored while typing in the filter.
+  document.addEventListener("keydown", (e) => {
+    const inInput = e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA";
+    if (e.metaKey || e.ctrlKey) {
+      if (inInput) return;
+      if (e.key >= "1" && e.key <= "9") { e.preventDefault(); tabShortcut(+e.key); return; }
+      if (e.key === "[") { e.preventDefault(); tabShortcut("prev"); return; }
+      if (e.key === "]") { e.preventDefault(); tabShortcut("next"); return; }
+      return; // other ⌘/ctrl combos aren't ours
+    }
+    if (inInput) return;
+    switch (e.key) {
+      case "ArrowDown": case "j": e.preventDefault(); moveTreeFocus(1); break;
+      case "ArrowUp": case "k": e.preventDefault(); moveTreeFocus(-1); break;
+      case "ArrowRight": case "l": e.preventDefault(); treeFolderAction("expand"); break;
+      case "ArrowLeft": case "h": e.preventDefault(); treeFolderAction("collapse"); break;
+      case "Enter": openFocused(); break;
     }
   });
 

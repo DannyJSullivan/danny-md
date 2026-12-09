@@ -50,14 +50,12 @@ python app.py
 - Sort by modified time — a Name | Time toggle in a slim sort bar; Time mode
   sorts files newest-first (folders bubble by most recent activity) and shows
   each file's age ("4d", "16h"); the choice persists across restarts
+- Full keyboard navigation — ↑/↓ (or j/k) move a focus ring through the tree,
+  →/← (or h/l) expand/collapse folders, Enter opens; ⌘1-9 and ⌘[ / ⌘] switch
+  tabs; `/` focuses the filter and Escape clears + blurs it
 
 ## Up next
 
-- [ ] Full keyboard navigation — **discuss the approach before building.**
-      Open questions: single focused-row list navigation vs. shortcut-driven
-      (arrows / j-k to move, Enter to open, h-l to collapse/expand); tab
-      switching (⌘1-9 or ⌘[ / ⌘]); how focus coexists with the filter input
-      (`/`) and the TOC; and a visible focus indicator distinct from hover.
 - [ ] Preserve Markdown formatting when copying — selecting text in a document
       and copying should keep its Markdown (headings, bold, links, code)
       instead of flattening to plain text. Needs a copy-event intercept +

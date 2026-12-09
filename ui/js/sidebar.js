@@ -82,6 +82,7 @@ function makeFileLink(root, file) {
   const a = document.createElement("a");
   a.href = "#";
   a.className = "file" + (file === activePath ? " active" : "");
+  a.dataset.path = file;
   a.title = file.slice(root.path.length).replace(/^\/+/, "");
   // Show just the file name; the tree position gives the context. In
   // "modified" sort mode, also show the file's age on the right.
@@ -149,6 +150,7 @@ function renderTree(node, dirPath, root, ul, depth, matchSet, dirSet) {
     row.style.paddingLeft = pad + "px";
     row.textContent = (open ? "\u25be " : "\u25b8 ") + name;
     row.title = childPath;
+    row.dataset.path = childPath;
     row.onclick = (e) => {
       e.preventDefault();
       const set = searching ? root.searchCollapsed : root.expanded;
@@ -329,6 +331,79 @@ function renderSidebar() {
     empty.textContent = "No folders yet. Click ＋ to add one.";
     nav.append(empty);
   }
+  applyTreeFocus();
+}
+
+// ---------- keyboard tree navigation ----------
+// The tree DOM is rebuilt on every render, so focus is tracked by path
+// (focusedPath) and re-applied after each render rather than held on an
+// element. Navigation keys are handled globally (main.js) and call these.
+
+function treeRows() {
+  return Array.from(document.querySelectorAll("#roots .folder, #roots .file"));
+}
+
+function refreshTreeFocus() {
+  for (const r of treeRows()) {
+    r.classList.toggle("focused", r.dataset.path === focusedPath);
+  }
+}
+
+// Re-apply the focus ring after a re-render. No scrolling here, so a
+// background refresh never yanks the view.
+function applyTreeFocus() {
+  if (!focusedPath) return;
+  const row = treeRows().find((r) => r.dataset.path === focusedPath);
+  if (row) row.classList.add("focused");
+}
+
+function moveTreeFocus(delta) {
+  const rows = treeRows();
+  if (rows.length === 0) return;
+  const idx = rows.findIndex((r) => r.dataset.path === focusedPath);
+  let next;
+  if (idx === -1) next = delta > 0 ? 0 : rows.length - 1;
+  else next = Math.min(Math.max(idx + delta, 0), rows.length - 1);
+  focusedPath = rows[next].dataset.path;
+  refreshTreeFocus();
+  rows[next].scrollIntoView({ block: "nearest" });
+}
+
+// Folder open/close mirrors renderTree: normal mode uses root.expanded,
+// filtered (search) mode uses the inverted root.searchCollapsed.
+function folderIsOpen(root, path) {
+  return filterText.trim()
+    ? !root.searchCollapsed.has(path)
+    : root.expanded.has(path);
+}
+
+function toggleFolder(root, path) {
+  const set = filterText.trim() ? root.searchCollapsed : root.expanded;
+  if (set.has(path)) set.delete(path);
+  else set.add(path);
+}
+
+function treeFolderAction(kind) {
+  const row = treeRows().find((r) => r.dataset.path === focusedPath);
+  if (!row || !row.classList.contains("folder")) return;
+  const root = roots.find((r) => focusedPath.startsWith(r.path + "/"));
+  if (!root) return;
+  const isOpen = folderIsOpen(root, focusedPath);
+  if (kind === "expand") {
+    if (!isOpen) { toggleFolder(root, focusedPath); renderSidebar(); }
+    else moveTreeFocus(1); // already open: step into the first child
+  } else if (isOpen) {
+    toggleFolder(root, focusedPath);
+    renderSidebar();
+  }
+}
+
+function openFocused() {
+  const row = treeRows().find((r) => r.dataset.path === focusedPath);
+  if (!row) return;
+  if (row.classList.contains("file")) { openFile(focusedPath); return; }
+  const root = roots.find((r) => focusedPath.startsWith(r.path + "/"));
+  if (root) { toggleFolder(root, focusedPath); renderSidebar(); }
 }
 
 // Below this width the topbar stacks the filter onto its own row (see the
