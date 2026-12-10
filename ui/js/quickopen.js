@@ -28,9 +28,12 @@ function matchFiles(query) {
       if (seen.has(path)) continue;
       seen.add(path);
       if (!pathMatches(path, tokens)) continue;
-      const name = path.split("/").pop().toLowerCase();
+      const normName = normalizeForMatch(path.split("/").pop());
       let nameHits = 0;
-      for (const t of tokens) if (name.includes(t)) nameHits++;
+      for (const t of tokens) {
+        const nt = normalizeForMatch(t);
+        if (nt && normName.includes(nt)) nameHits++;
+      }
       out.push({ path, score: nameHits * 100000 - path.length });
     }
   }

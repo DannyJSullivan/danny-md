@@ -23,10 +23,22 @@ function queryTokens(query) {
   return query.trim().toLowerCase().split(/\s+/).filter(Boolean);
 }
 
+// Lowercase and strip punctuation/whitespace so a query can omit separators:
+// "sek961", "sek-961", and "sek_961" all normalize to the same thing, and
+// "feedbackapplydesign" matches "feedback_apply_design_principles.md".
+function normalizeForMatch(s) {
+  return s.toLowerCase().replace(/[-_.\s]/g, "");
+}
+
 // Multi-token path match: a file matches when every token appears somewhere
-// in its path (case-insensitive). So "961 ticket" matches
-// "…/sek-961-research/ticket.md".
+// in its path. Matching ignores punctuation, so "961 ticket" matches
+// "…/sek-961-research/ticket.md" and "sek961" matches "…/sek-961-…". A token
+// that is pure punctuation (e.g. a stray "-") normalizes to empty and is
+// ignored. Case-insensitive.
 function pathMatches(path, tokens) {
-  const lower = path.toLowerCase();
-  return tokens.every((t) => lower.includes(t));
+  const normPath = normalizeForMatch(path);
+  return tokens.every((t) => {
+    const nt = normalizeForMatch(t);
+    return !nt || normPath.includes(nt);
+  });
 }
