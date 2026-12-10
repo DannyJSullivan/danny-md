@@ -1,5 +1,7 @@
-/* quickopen.js — the ⌘P quick-open palette: fuzzy file search + recent files.
+/* quickopen.js — the ⌘P quick-open palette: file search + recent files.
    Pure frontend — the full file list already lives in `roots[].files`.
+   Search reuses the sidebar filter's matcher (queryTokens + pathMatches in
+   search.js) so ⌘P and the sidebar never disagree about what matches.
    openFile() (tabs.js) is reused to actually open a result. */
 
 // Palette state (module-local).
@@ -11,79 +13,28 @@ let palettePrevFocus = null;  // element to hand focus back to when the palette 
 const RECENT_LIMIT = 30;      // how many recent files to remember
 const RESULT_LIMIT = 60;      // max rows rendered per search
 
-// Fuzzy score of `query` against `text` (case-insensitive). Returns a number
-// (higher = better), or -1 when `query` isn't a subsequence of `text`. A
-// contiguous substring match outscores a scattered subsequence match, because
-// people usually type real fragments ("design", "sek-961", "spec.md").
-function fuzzyScore(query, text) {
-  if (!query) return 0;
-  const q = query.toLowerCase();
-  const t = text.toLowerCase();
-
-  // Fast path: the query appears contiguously.
-  const idx = t.indexOf(q);
-  if (idx !== -1) {
-    let score = 1000 - idx;                                   // earlier ranks higher
-    if (idx === 0 || "/-_. \\".includes(t[idx - 1])) score += 120; // word-boundary start
-    return score;
-  }
-
-  // Slow path: every query char appears in order, possibly scattered.
-  let score = 0;
-  let ti = 0;
-  let prev = -2;
-  for (const c of q) {
-    const f = t.indexOf(c, ti);
-    if (f === -1) return -1;                                  // not a subsequence
-    if (f === prev + 1) score += 5;                           // consecutive run
-    if (f === 0 || "/-_. \\".includes(t[f - 1])) score += 8;  // hit a word boundary
-    score += 1;
-    prev = f;
-    ti = f + 1;
-  }
-  return score;
-}
-
-// Root-relative path for matching ("_flow/design.md"), so a root folder's own
-// name doesn't pollute every match — "sek" shouldn't hit everything just
-// because the roots are "sekond-*". Falls back to the raw path for files
-// outside every root.
-function relativePath(path) {
-  for (const r of roots) {
-    if (path.startsWith(r.path + "/")) return path.slice(r.path.length + 1);
-  }
-  return path;
-}
-
-// Rank every file against `query`. Basename matches outrank path-only matches
-// (a hit on "design.md" beats a hit buried in a directory name). Returns the
-// top RESULT_LIMIT results, best first.
+// Rank every file against `query` using the SAME matching rule as the sidebar
+// filter (search.js): split the query into whitespace-separated tokens, and a
+// file matches when every token is a case-insensitive substring of its path.
+// Ranking only orders that identical result set — files whose *name* contains
+// the tokens float to the top, then shorter paths. Returns the top RESULT_LIMIT.
 function matchFiles(query) {
-  const q = query.trim();
-  const looseQ = q.toLowerCase().replace(/[-_.\s]/g, "");
+  const tokens = queryTokens(query);
+  if (tokens.length === 0) return [];
   const seen = new Set();
   const out = [];
   for (const r of roots) {
     for (const path of r.files) {
       if (seen.has(path)) continue;
       seen.add(path);
-      const rel = relativePath(path);
-      const name = path.split("/").pop();
-      const sb = fuzzyScore(q, name);
-      let sp = fuzzyScore(q, rel);
-      // Separator-insensitive fallback: "sek961" finds "sek-961", and
-      // "feedbackapplydesign" finds "feedback_apply_design_principles". Scored
-      // below a real substring match (1000+) but above a scattered subsequence.
-      if (looseQ) {
-        const idx = rel.toLowerCase().replace(/[-_.\s]/g, "").indexOf(looseQ);
-        if (idx !== -1) sp = Math.max(sp, 500 - idx);
-      }
-      if (sb < 0 && sp < 0) continue;
-      const score = (sb >= 0 ? sb + 10000 : 0) + (sp >= 0 ? sp : 0);
-      out.push({ path, score });
+      if (!pathMatches(path, tokens)) continue;
+      const name = path.split("/").pop().toLowerCase();
+      let nameHits = 0;
+      for (const t of tokens) if (name.includes(t)) nameHits++;
+      out.push({ path, score: nameHits * 100000 - path.length });
     }
   }
-  out.sort((a, b) => b.score - a.score || a.path.length - b.path.length);
+  out.sort((a, b) => b.score - a.score);
   return out.slice(0, RESULT_LIMIT);
 }
 

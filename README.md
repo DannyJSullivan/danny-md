@@ -28,8 +28,8 @@ workflows (handoffs, plans, research notes) made of many interlinked documents.
 - **Native folder picker** — add one or more folders as "roots"
 - **Folder tree** — collapsible subfolders and root sections
 - **Live filter** — filter files by path, with matches grouped by directory
-- **Quick open (⌘P)** — fuzzy-search every file by name or path; open it with
-  an empty query to jump back into recent files
+- **Quick open (⌘P)** — search every file with the same matcher as the sidebar
+  filter; open it with an empty query to jump back into recent files
 - **Drag to reorder** roots; the order is remembered
 - **Resizable sidebar**; the width is remembered
 - **Dark mode** — follows your system appearance

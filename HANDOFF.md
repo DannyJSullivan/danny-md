@@ -109,7 +109,7 @@ ui/
     contextmenu.js    right-click menu (Open in Finder, Copy paths) + toast
     links.js          in-document link routing (.md → viewer, http → browser)
     copymarkdown.js   copy selection as Markdown (HTML→Markdown serializer)
-    quickopen.js      ⌘P quick-open palette (fuzzy file search) + recent files
+    quickopen.js      ⌘P quick-open palette (reuses sidebar path search) + recent files
     main.js           boot, event wiring, focus-region cycling, keyboard shortcuts, polling, tab restore
 ```
 
@@ -184,6 +184,14 @@ the others rely on.
    `font-size` instead: `#doc { font-size: calc(14px * var(--doc-scale, 1)) }`
    with em-based headings/code, and set `--doc-scale` from JS. Verify with
    `getComputedStyle(el).fontSize`, never with `zoom` or bounding rects.
+
+10. **All modules share one global scope — top-level names must be unique
+    across files.** These are plain `<script>` tags (no ES modules), so two
+    files defining `function foo()` silently collide: whichever loads last wins
+    and the other disappears. This actually happened — `quickopen.js` defined
+    its own `relativePath`, shadowing `contextmenu.js`'s (loaded earlier) and
+    quietly changing what "Copy Relative Path" copies. Before adding any
+    top-level `function`/`const`, grep the other modules for that name.
 
 ---
 
