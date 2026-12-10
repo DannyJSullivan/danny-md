@@ -95,7 +95,7 @@ edits.
 ui/
   index.html        shell only: structure + <link>/<script> tags
   css/
-    base.css        theme vars, dark mode, reset, buttons, scrollbars
+    base.css        theme vars, dark mode, reset, buttons, scrollbars, overlays (context menu, toast, ⌘P palette)
     sidebar.css     topbar, roots, folder/file rows, drag states
     content.css     tab bar + document pane + Markdown typography
   js/
@@ -109,13 +109,14 @@ ui/
     contextmenu.js    right-click menu (Open in Finder, Copy paths) + toast
     links.js          in-document link routing (.md → viewer, http → browser)
     copymarkdown.js   copy selection as Markdown (HTML→Markdown serializer)
+    quickopen.js      ⌘P quick-open palette (fuzzy file search) + recent files
     main.js           boot, event wiring, focus-region cycling, keyboard shortcuts, polling, tab restore
 ```
 
 Plain `<script>` tags (no ES modules, no bundler). **Load order matters** —
 `index.html` loads them `state → sidebar → document → toc → tabs → search →
-contentsearch → contextmenu → links → copymarkdown → main`; `state.js` declares the shared globals (`api`, `roots`,
-`tabs`, `activePath`, `filterText`, `searchMode`, `sortMode`, `focusedPath`, `focusRegion`, `dragRootPath`, `dragTabPath`)
+contentsearch → contextmenu → links → copymarkdown → quickopen → main`; `state.js` declares the shared globals (`api`, `roots`,
+`tabs`, `activePath`, `filterText`, `searchMode`, `sortMode`, `focusedPath`, `focusRegion`, `dragRootPath`, `dragTabPath`, `recentFiles`)
 the others rely on.
 
 ---

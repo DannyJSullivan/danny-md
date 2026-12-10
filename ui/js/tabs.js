@@ -6,6 +6,7 @@ let lastClosedTab = null; // last closed tab path, for ⌘⇧T (in-memory only)
 function openFile(path) {
   if (!tabs.includes(path)) tabs.push(path);
   activePath = path;
+  recordRecent(path);
   renderTabs();
   renderDoc(path);
   persistTabs();
@@ -15,6 +16,7 @@ function openFile(path) {
 function activateTab(path) {
   if (path === activePath) return;
   activePath = path;
+  recordRecent(path);
   renderTabs();
   renderDoc(path);
   persistTabs();

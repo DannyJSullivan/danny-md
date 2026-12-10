@@ -14,6 +14,7 @@ let focusedPath = null;  // path of the keyboard-focused tree row (folder or fil
 let focusRegion = null;  // "filter" | "tree" | "toc" | null — region Tab cycles through
 let dragRootPath = null; // root being drag-reordered, if any
 let dragTabPath = null;  // tab being drag-reordered, if any
+let recentFiles = [];    // recently opened file paths, most-recent-first (⌘P palette)
 
 function esc(s) {
   const d = document.createElement("span");

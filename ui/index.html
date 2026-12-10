@@ -56,6 +56,14 @@
   </div>
   <div id="toast"></div>
 
+  <div id="quickOpen" hidden>
+    <div class="qo-dialog">
+      <input id="quickInput" type="text" placeholder="Search files…" spellcheck="false"
+             autocomplete="off" autocapitalize="off" autocorrect="off">
+      <div id="quickList"></div>
+    </div>
+  </div>
+
   <!-- Load order matters: state first, then feature modules, main last. -->
   <script src="js/state.js"></script>
   <script src="js/sidebar.js"></script>
@@ -67,6 +75,7 @@
   <script src="js/contextmenu.js"></script>
   <script src="js/links.js"></script>
   <script src="js/copymarkdown.js"></script>
+  <script src="js/quickopen.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

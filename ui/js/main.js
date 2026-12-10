@@ -90,6 +90,8 @@ async function boot() {
   applyWideMode();
   docScale = Number(await api.get_setting("doc_scale")) || 1;
   applyFontSize();
+  recentFiles = (await api.get_setting("recent_files")) || [];
+  recentFiles = recentFiles.filter((p) => typeof p === "string");
   // A CLI `file.md#heading` launch leaves the anchor here; scroll to it once.
   pendingHeading = (await api.get_setting("pending_heading")) || null;
   if (pendingHeading) api.set_setting("pending_heading", null);
@@ -112,6 +114,7 @@ async function boot() {
   initLinks();
   initCopyMarkdown();
   initWideToggle();
+  initQuickOpen();
 
   $("#modePath").addEventListener("click", () => setSearchMode("path"));
   $("#modeText").addEventListener("click", () => setSearchMode("text"));
@@ -135,7 +138,9 @@ async function boot() {
     if (e.key === "Escape") { setFilter(""); $("#filter").blur(); }
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "/" && document.activeElement !== $("#filter")) {
+    const el = document.activeElement;
+    const typing = el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA");
+    if (e.key === "/" && !typing) {
       e.preventDefault();
       $("#filter").focus();
     }
@@ -158,6 +163,7 @@ async function boot() {
       if (e.key === "=" || e.key === "+") { e.preventDefault(); adjustFontSize(0.1); return; }
       if (e.key === "-") { e.preventDefault(); adjustFontSize(-0.1); return; }
       if (e.key === "0") { e.preventDefault(); resetFontSize(); return; }
+      if (e.key.toLowerCase() === "p") { e.preventDefault(); openPalette(); return; }
       if (inInput) return;
       if (e.shiftKey && e.key.toLowerCase() === "w") { e.preventDefault(); closeTab(activePath); return; }
       if (e.shiftKey && e.key.toLowerCase() === "t") { e.preventDefault(); reopenLastTab(); return; }
