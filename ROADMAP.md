@@ -85,16 +85,14 @@ python app.py
   `danny-md.app` (Info.plist + launcher + icon, no PyInstaller) that can be
   pinned to the Dock once and survives code changes; the icon is a custom
   "d.md" monogram (`assets/icon.svg` → `.icns` via built-in `sips`/`iconutil`)
+- ⌘P quick-open palette — fuzzy file search across all roots (basename hits
+  ranked above path hits, with a separator-insensitive fallback so "sek961"
+  finds "sek-961"); an empty query shows persisted recent files
 
 ## Up next
 
-*(Planned for the next session — decisions are already made, so it's ready to
-build. On deck in this order:)*
-
-**Phase 1 — Quick-open palette + recent files (unified).** ⌘P opens a centered
-palette: an empty query shows recent files, and typing fuzzy-matches every
-filename / path (pure frontend — the file list is already in memory). Recent
-files persist in config.
+*(Phase 1 — ⌘P quick-open + recent files — is shipped; see Shipped above.
+Remaining phases, decisions already made, ready to build in this order:)*
 
 **Phase 2 — Watch mode.** `watchdog` (pip dep — confirmed) watches the roots via
 macOS FSEvents so new/changed files appear instantly instead of waiting on the
