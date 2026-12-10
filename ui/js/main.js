@@ -218,11 +218,14 @@ async function boot() {
     renderSidebar();
   }
 
-  // Keep folders fresh as files change on disk.
+  // Safety-net refresh. The backend's file watcher (watchdog/FSEvents in
+  // app.py) pushes instant updates via onFilesChanged(); this slower poll only
+  // catches anything it might miss (e.g. a whole folder renamed out from under
+  // a root).
   setInterval(async () => {
     await Promise.all(roots.map(scanRoot));
     renderSidebar();
-  }, 10000);
+  }, 30000);
 }
 
 window.addEventListener("pywebviewready", boot);

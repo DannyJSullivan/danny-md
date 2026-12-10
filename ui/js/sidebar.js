@@ -18,6 +18,22 @@ async function scanRoot(root) {
   }
 }
 
+// Called by the backend's file watcher (app.py FileWatcher, via watchdog /
+// FSEvents) when Markdown files change under one of these roots. Rescan just
+// those roots so the tree picks up new/deleted/renamed files immediately,
+// instead of waiting for the slow safety-net poll in main.js.
+async function onFilesChanged(rootPaths) {
+  let changed = false;
+  for (const rp of rootPaths) {
+    const root = roots.find((r) => r.path === rp);
+    if (root) {
+      await scanRoot(root);
+      changed = true;
+    }
+  }
+  if (changed) renderSidebar();
+}
+
 async function addFolder() {
   const added = await api.add_roots();
   for (const p of added) {
@@ -275,10 +291,6 @@ function renderSidebar() {
 
     const btns = document.createElement("span");
     btns.className = "root-actions";
-    const refresh = document.createElement("button");
-    refresh.textContent = "⟳";
-    refresh.title = "Refresh";
-    refresh.onclick = async () => { await scanRoot(root); renderSidebar(); };
     const remove = document.createElement("button");
     remove.textContent = "✕";
     remove.title = "Remove folder";
@@ -288,7 +300,7 @@ function renderSidebar() {
       roots = roots.filter((r) => r !== root);
       renderSidebar();
     };
-    btns.append(refresh, remove);
+    btns.append(remove);
     header.append(title, btns);
     section.append(header);
 

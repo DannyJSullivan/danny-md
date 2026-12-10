@@ -17,6 +17,8 @@ import webbrowser
 import markdown
 import webview
 from pygments.formatters import HtmlFormatter
+from watchdog.events import FileSystemEventHandler
+from watchdog.observers import Observer
 
 CONFIG_PATH = os.path.expanduser("~/.config/mdview/config.json")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -80,6 +82,100 @@ def match_snippet(line, q, width=160):
     return prefix + s[start:end] + suffix
 
 
+_MD_EXTS = (".md", ".markdown", ".mdown")
+
+
+class _MarkdownEventHandler(FileSystemEventHandler):
+    """Forwards Markdown-file changes (only those) to the FileWatcher."""
+
+    def __init__(self, watcher):
+        self._watcher = watcher
+
+    def on_any_event(self, event):
+        # Check both ends of a move: editors and agents often write to a temp
+        # file and rename it onto the target, so the .md name may show up as
+        # either src_path or dest_path.
+        for attr in ("src_path", "dest_path"):
+            p = getattr(event, attr, None)
+            if p and p.lower().endswith(_MD_EXTS):
+                self._watcher.note_event(p)
+
+
+class FileWatcher:
+    """Watches the root folders with watchdog (macOS FSEvents) and asks the
+    frontend to rescan a root when one of its Markdown files changes.
+
+    Events are debounced: a burst of changes (an agent writing many files, or
+    one save firing several FSEvents) collapses into refreshes at most every
+    debounce seconds per root. Everything runs off the main thread;
+    window.evaluate_js is main-thread-safe (see start_listener)."""
+
+    def __init__(self, api, debounce=0.6):
+        self._api = api
+        self._debounce = debounce
+        self._observer = None
+        self._handler = None
+        self._pending = set()
+        self._lock = threading.Lock()
+        self._timer = None
+
+    def start(self):
+        """Start watching every configured root. Called once, after load."""
+        roots = [r for r in self._api.get_roots() if os.path.isdir(r)]
+        if not roots:
+            return
+        self._handler = _MarkdownEventHandler(self)
+        observer = Observer()
+        for r in roots:
+            observer.schedule(self._handler, r, recursive=True)
+        observer.daemon = True
+        observer.start()
+        self._observer = observer
+
+    def watch_root(self, path):
+        """Begin watching a root that was added at runtime."""
+        if self._observer is not None and os.path.isdir(path):
+            self._observer.schedule(self._handler, path, recursive=True)
+
+    def note_event(self, src_path):
+        root = self._find_root(src_path)
+        if root is None:
+            return
+        with self._lock:
+            self._pending.add(root)
+            if self._timer is None:
+                self._timer = threading.Timer(self._debounce, self._flush)
+                self._timer.daemon = True
+                self._timer.start()
+
+    def _flush(self):
+        with self._lock:
+            pending = sorted(self._pending)
+            self._pending.clear()
+            self._timer = None
+        window = self._api.window
+        if pending and window is not None:
+            try:
+                window.evaluate_js("onFilesChanged(%s)" % json.dumps(pending))
+            except Exception:
+                pass
+
+    def _find_root(self, path):
+        # FSEvents reports resolved paths (symlinks expanded — on macOS a
+        # root under /var arrives as /private/var/...), while roots may be
+        # stored unresolved. Compare realpaths, but return the original root
+        # path, which is what the frontend's `roots` are keyed by.
+        real_path = os.path.realpath(path)
+        best = None
+        best_len = -1
+        for r in self._api.get_roots():
+            real_r = os.path.realpath(r)
+            if real_path.startswith(real_r + os.sep) and len(real_r) > best_len:
+                best = r
+                best_len = len(real_r)
+        return best
+
+
 class Api:
     """Exposed to JavaScript as window.pywebview.api"""
 
@@ -87,6 +183,7 @@ class Api:
         self.config = load_config()
         self.window = None
         self._lock = threading.Lock()
+        self.watcher = FileWatcher(self)
 
     # ---------- folders ----------
 
@@ -116,6 +213,8 @@ class Api:
                     added.append(p)
             if added:
                 save_config(self.config)
+        for p in added:
+            self.watcher.watch_root(p)
         return added
 
     def add_root(self, path):
@@ -124,11 +223,12 @@ class Api:
         if not isinstance(path, str) or not os.path.isdir(path):
             return False
         with self._lock:
-            if path not in self.config["roots"]:
-                self.config["roots"].append(path)
-                save_config(self.config)
-                return True
-        return False
+            if path in self.config["roots"]:
+                return False
+            self.config["roots"].append(path)
+            save_config(self.config)
+        self.watcher.watch_root(path)
+        return True
 
     def remove_root(self, path):
         with self._lock:
@@ -408,6 +508,7 @@ def main():
     def on_loaded():
         api.window = window
         start_listener(window)
+        api.watcher.start()
 
     window.events.loaded += on_loaded
     webview.start()

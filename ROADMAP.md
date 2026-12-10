@@ -88,16 +88,14 @@ python app.py
 - ⌘P quick-open palette — searches all roots with the same matcher as the
   sidebar filter (punctuation-insensitive, so "sek961" finds "sek-961"),
   ranking name hits first; an empty query shows persisted recent files
+- Watch mode — the tree refreshes the moment a Markdown file changes on disk
+  (backend `FileWatcher` via watchdog/FSEvents, debounced); the per-root ⟳
+  refresh button is gone and the old 10s poll is now a slower safety net
 
 ## Up next
 
-*(Phase 1 — ⌘P quick-open + recent files — is shipped; see Shipped above.
-Remaining phases, decisions already made, ready to build in this order:)*
-
-**Phase 2 — Watch mode.** `watchdog` (pip dep — confirmed) watches the roots via
-macOS FSEvents so new/changed files appear instantly instead of waiting on the
-10s poll. **Also drop the per-root `⟳` refresh button** (`sidebar.js`) once this
-lands — auto-refresh makes it redundant.
+*(Phases 1–2 — ⌘P quick-open and watch mode — are shipped; see Shipped above.
+Remaining phases, decisions already made, ready to build:)*
 
 **Phase 3 — Settings panel + open-in-editor + TOC scrollspy.** A modal settings
 surface — the canonical home for app preferences: theme (3-state
@@ -111,16 +109,12 @@ centered.
 shortcut. Reference only — no remapping (a full keybinding editor was judged
 overkill for a personal viewer; revisit if the need arises).
 
-### Decisions locked in
+### Decisions locked in (for the remaining phases)
 - **Editor: Zed** — prefer a `zeditor` command, fall back to
   `/Applications/Zed.app/Contents/MacOS/cli` (its CLI isn't on PATH, so resolve
   at runtime).
-- **Watch mode: `watchdog`** — one small pip dep, same category as
-  markdown/pygments.
 - **Keymaps: reference only (A)** — remapping deferred.
 - **Settings: one modal panel** — existing quick toggles (Wide) stay as shortcuts.
-- **Recent files + quick-open unified** in the ⌘P palette.
-- **Watch mode ⇒ remove the `⟳` refresh button(s).**
 
 ## Later / ideas
 

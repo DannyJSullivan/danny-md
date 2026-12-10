@@ -27,6 +27,8 @@ workflows (handoffs, plans, research notes) made of many interlinked documents.
 
 - **Native folder picker** — add one or more folders as "roots"
 - **Folder tree** — collapsible subfolders and root sections
+- **Stays current** — new, edited, and deleted files show up in the tree the
+  moment they change on disk
 - **Live filter** — filter files by path, with matches grouped by directory
 - **Quick open (⌘P)** — search every file with the same matcher as the sidebar
   filter; open it with an empty query to jump back into recent files
@@ -54,7 +56,7 @@ git clone https://github.com/DannyJSullivan/danny-md.git
 cd danny-md
 python3.10 -m venv .venv
 source .venv/bin/activate
-pip install pywebview markdown pygments
+pip install pywebview markdown pygments watchdog
 ```
 
 ## Run

@@ -89,6 +89,18 @@ to `~/Applications`. The icon is `assets/icon.svg` (a hand-drawn "d" + typeset
 Rebuild only when the icon, bundle ID, or repo path changes — never for code
 edits.
 
+**Live refresh (watch mode):** `FileWatcher` (app.py) uses `watchdog` (macOS
+FSEvents) to watch each root recursively. When a Markdown file is created,
+deleted, modified, or renamed it batches events per root (debounced ~0.6s) and
+calls the frontend's `onFilesChanged([roots])` via `evaluate_js` (safe from a
+background thread) to rescan just the affected roots. Only `.md/.markdown/.mdown`
+paths are watched, so the flood of json/jsonl agent artifacts under the roots
+doesn't trigger constant rescans. `_find_root` compares `os.path.realpath`
+(FSEvents reports resolved paths — macOS `/var` → `/private/var` — so a naive
+`startswith` silently misses every event) but returns the original root path the
+frontend keys on. Roots added at runtime are picked up via `watch_root()`. The
+old 10s poll in main.js is now a 30s safety net.
+
 ### Frontend — `ui/` (modular, still no build step)
 
 ```
@@ -100,7 +112,7 @@ ui/
     content.css     tab bar + document pane + Markdown typography
   js/
     state.js          shared globals + helpers (esc, rootName)
-    sidebar.js        scanRoot, tree, drag-reorder, collapse, resizer
+    sidebar.js        scanRoot, tree, drag-reorder, collapse, resizer, onFilesChanged
     document.js       renderDoc (draws a file), wide-mode + font zoom, scroll memory, heading anchors, highlight CSS
     toc.js            table of contents (collapsible, resizable left panel)
     tabs.js           openFile + tab lifecycle (activate/close), tab bar
@@ -205,20 +217,14 @@ roots; drag-to-reorder roots; live path filter with grouped, collapsible search
 results; resizable sidebar; dark-mode scrollbars; no sidebar text selection;
 bare file names (path on hover); modular frontend.
 
-**Backend ready but UI not wired:** `search_content` (full-text search),
-`copy_path` (clipboard), `open_external` (browser links), and `list_files`
-mtime data (for sort/display).
+**The whole backend is wired to the UI** — full-text search (`search_content`),
+clipboard (`copy_path`), external links (`open_external`), and mtime data
+(sort-by-time) are all live. The per-root ⟳ refresh button is gone (watch mode
+made it redundant); the root header now holds only the ✕ remove button.
 
-**Known bug:** when the sidebar is narrow, the root's refresh (⟳) / remove (✕)
-buttons stack vertically instead of staying side by side. Cause: `.root-name`
-can't shrink below its text width in the flex header (missing `min-width: 0`),
-squeezing the buttons, which live in an inline `<span>` that wraps them. Fix:
-let the name ellipsize (`min-width: 0`) and make the button pair a
-non-shrinking flex row.
-
-**Up next (features):** tabs; full-text content search UI; table of contents;
-mtime sort/display; copy-path UI; in-document link handling (internal `.md`
-links open in the viewer, external in the browser).
+**Backlog:** `ROADMAP.md` is the authoritative, current list. Remaining planned
+phases: settings panel + open-in-editor (Zed) + TOC scrollspy, then a keymap
+reference. The ⌘P palette and watch mode just shipped — see ROADMAP "Shipped".
 
 ---
 
