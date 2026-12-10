@@ -85,9 +85,9 @@ python app.py
   `danny-md.app` (Info.plist + launcher + icon, no PyInstaller) that can be
   pinned to the Dock once and survives code changes; the icon is a custom
   "d.md" monogram (`assets/icon.svg` → `.icns` via built-in `sips`/`iconutil`)
-- ⌘P quick-open palette — fuzzy file search across all roots (basename hits
-  ranked above path hits, with a separator-insensitive fallback so "sek961"
-  finds "sek-961"); an empty query shows persisted recent files
+- ⌘P quick-open palette — searches all roots with the same matcher as the
+  sidebar filter (punctuation-insensitive, so "sek961" finds "sek-961"),
+  ranking name hits first; an empty query shows persisted recent files
 
 ## Up next
 
